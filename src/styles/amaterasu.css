@@ -1,0 +1,701 @@
+/* ============================================================================
+   BrandMint AI × Amaterasu Architectural Experience
+   Light Swiss display type (Outfit 300), alternating Ice-White / Radiant Indigo-Cyan
+   polarity, cursor-reactive gradients (--app-deg, --app-x, --app-y), S-curve
+   hairlines, iris portal reveal, 3-triangle pyramid, and 3D depth carousel.
+   ============================================================================ */
+
+html.page-amaterasu {
+  --ama-white: #ffffff;
+  --ama-ice: #f1f6f8;
+  --ama-sky: #a2d7f0;
+  --ama-mint: #0abc8d;
+  --ama-cyan: #75cdd6;
+  --ama-navy: #020b4c;
+  --ama-indigo: #183969;
+  --ama-brand: #3423b8;
+  --ama-ink: #1b2978;
+  --ama-font-display: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ama-font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ama-font-hud: 'Space Grotesk', ui-monospace, sans-serif;
+  --app-deg: 135deg;
+  --app-x: 55%;
+  --app-y: 45%;
+  --app-scroll: 0;
+}
+
+html.page-amaterasu,
+html.page-amaterasu body {
+  background: #041338 !important;
+  color: #ffffff !important;
+  font-family: var(--ama-font-body);
+  overflow-x: clip;
+}
+
+/* Override any legacy global h1-h6 dark color inside the Amaterasu experience */
+html.page-amaterasu .ama-root :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--ama-font-display);
+  font-weight: 300;
+  color: inherit;
+}
+
+/* ============================================================================
+   1. PERSISTENT FIXED HUD CHROME
+   ============================================================================ */
+
+.ama-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  padding: 26px 40px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  pointer-events: none;
+  color: #ffffff;
+  transition: color 0.4s ease;
+}
+
+.ama-header.is-light {
+  color: var(--ama-ink);
+}
+
+.ama-header-brand {
+  grid-column: 2;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ama-header-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+}
+
+.ama-header-wordmark {
+  font-family: var(--ama-font-hud);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ama-header-right {
+  grid-column: 3;
+  justify-self: end;
+  pointer-events: auto;
+  width: 210px;
+  max-width: 40vw;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ama-progress-track {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.28;
+  overflow: hidden;
+}
+
+.ama-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(var(--app-scroll, 0));
+  opacity: 1;
+}
+
+.ama-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ama-chapter-label {
+  font-family: var(--ama-font-hud);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  overflow: hidden;
+  height: 15px;
+  display: flex;
+  align-items: center;
+}
+
+.ama-burger-dots {
+  display: grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 4px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ama-menu-trigger:hover .ama-burger-dots {
+  transform: scale(1.12);
+}
+
+.ama-burger-dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  display: block;
+}
+
+/* Bottom HUD Indicators */
+.ama-scroll-cue {
+  position: fixed;
+  left: 32px;
+  bottom: 92px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ama-font-hud);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.ama-scroll-cue.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.ama-scroll-cue.is-light {
+  color: rgba(27, 41, 120, 0.82);
+}
+
+.ama-sound-btn {
+  position: fixed;
+  left: 40px;
+  top: 22px;
+  z-index: 65;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.35s ease, border-color 0.35s ease, background 0.35s ease, transform 0.25s ease;
+}
+
+.ama-sound-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--ama-cyan);
+}
+
+.ama-sound-btn.is-light {
+  color: var(--ama-ink);
+  border-color: rgba(27, 41, 120, 0.22);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* ============================================================================
+   2. FLOATING ICE-WHITE NAVIGATION DRAWER
+   ============================================================================ */
+
+.ama-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(2, 11, 76, 0.52);
+  backdrop-filter: blur(8px);
+}
+
+.ama-nav-drawer {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  bottom: 24px;
+  width: min(360px, calc(100vw - 32px));
+  z-index: 90;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #f3fdff 0%, #ebf6fb 100%);
+  color: var(--ama-ink);
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 36px 90px -20px rgba(2, 11, 76, 0.55);
+  overflow-y: auto;
+}
+
+/* ============================================================================
+   3. SIGNATURE AMATERASU BUTTONS & EYEBROWS
+   ============================================================================ */
+
+.ama-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(117, 205, 214, 0.28);
+  background: linear-gradient(var(--app-deg, 135deg), #2a398e 5%, #5566c5 100%);
+  color: #ffffff !important;
+  font-family: var(--ama-font-hud);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 14px 36px -12px rgba(42, 57, 142, 0.65);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, filter 0.3s ease;
+}
+
+.ama-pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px -10px rgba(85, 102, 197, 0.8);
+  filter: brightness(1.08);
+}
+
+.ama-pill-btn .ama-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #75cdd6;
+  box-shadow: 0 0 10px #75cdd6;
+  flex-shrink: 0;
+}
+
+.ama-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  color: #ffffff !important;
+  font-family: var(--ama-font-hud);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.ama-pill-outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.ama-pill-outline.is-light {
+  color: var(--ama-ink) !important;
+  border-color: rgba(27, 41, 120, 0.26);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.ama-pill-outline.is-light:hover {
+  border-color: var(--ama-brand);
+  background: #ffffff;
+}
+
+.ama-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--ama-font-hud);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ama-eyebrow i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #75cdd6;
+  box-shadow: 0 0 10px #75cdd6;
+  display: inline-block;
+}
+
+/* ============================================================================
+   4. SIGNATURE S-CURVE HAIRLINE DIVIDER
+   ============================================================================ */
+
+.ama-scurve-wrap {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 100%;
+  z-index: 5;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+/* ============================================================================
+   5. CHAPTER 1: RADIANT HERO ATMOSPHERE
+   ============================================================================ */
+
+.ama-hero {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(ellipse 68% 72% at var(--app-x, 62%) var(--app-y, 44%), rgba(117, 205, 214, 0.68) 0%, rgba(44, 146, 178, 0.35) 38%, transparent 72%),
+    linear-gradient(var(--app-deg, 118deg), #020b4c 0%, #0d2b5c 42%, #1d6b8e 74%, #6ac8d6 100%);
+}
+
+/* ============================================================================
+   6. CHAPTER 2: IRIS PORTAL & 4-STAGE ORBITAL PROCESS
+   ============================================================================ */
+
+.ama-vision-track {
+  position: relative;
+  height: 380vh;
+  background: #061844;
+}
+
+.ama-vision-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ama-portal-scene {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(117, 205, 214, 0.42) 0%, rgba(24, 57, 105, 0.82) 48%, #041038 100%);
+}
+
+.ama-portal-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: #ffffff;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+/* ============================================================================
+   7. CHAPTER 3: ICE-WHITE TECHNOLOGIES & 3-TRIANGLE PYRAMID
+   ============================================================================ */
+
+.ama-tech-section {
+  position: relative;
+  background: linear-gradient(var(--app-deg, 135deg), #f1f6f8 46%, #a2d7f0 100%);
+  color: var(--ama-ink);
+  overflow: hidden;
+}
+
+.ama-triangle-card {
+  position: relative;
+  aspect-ratio: 1.16 / 1;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 14%;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ama-triangle-card:hover {
+  transform: translateY(-6px);
+}
+
+/* ============================================================================
+   8. CHAPTER 4: MONUMENTAL 6 + SCROLL-ILLUMINATING PRINCIPLES
+   ============================================================================ */
+
+.ama-principles-section {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 50% at 18% 35%, rgba(117, 205, 214, 0.14) 0%, transparent 70%),
+    linear-gradient(160deg, #020b4c 0%, #0a1f5c 58%, #0f386b 100%);
+  color: #ffffff;
+}
+
+/* ============================================================================
+   9. CHAPTER 5: 3D PERSPECTIVE STORIES STAGE
+   ============================================================================ */
+
+.ama-stories-section {
+  position: relative;
+  background:
+    radial-gradient(ellipse 62% 52% at 12% 92%, rgba(106, 210, 226, 0.45) 0%, rgba(24, 57, 105, 0.3) 45%, transparent 72%),
+    #020b4c;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   10. CHAPTER 6: PURE ICE-WHITE SPOTLIGHT (QUANTUM WEAVE & 3D STUDIO)
+   ============================================================================ */
+
+.ama-spotlight-section {
+  position: relative;
+  background: radial-gradient(ellipse 75% 75% at var(--app-x, 55%) var(--app-y, 45%), #ffffff 32%, #d8f1fa 74%, #9dd7f0 100%);
+  color: var(--ama-ink);
+  overflow: hidden;
+}
+
+/* ============================================================================
+   11. CHAPTER 7: FULL-CIRCLE RADIANT FOOTER
+   ============================================================================ */
+
+.ama-footer-section {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 60% 75% at 88% 45%, rgba(117, 205, 214, 0.72) 0%, rgba(44, 146, 178, 0.3) 46%, transparent 75%),
+    linear-gradient(var(--app-deg, 125deg), #020b4c 0%, #0d2b5c 48%, #2b83a5 82%, #75cdd6 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .ama-header {
+    padding: 18px 20px 12px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .ama-header-brand {
+    grid-column: 1;
+  }
+  .ama-header-right {
+    grid-column: 3;
+    width: 132px;
+  }
+  .ama-scroll-cue {
+    left: 20px;
+    bottom: 88px;
+  }
+  .ama-sound-btn {
+    left: auto;
+    right: 162px;
+    top: 16px;
+    width: 36px;
+    height: 36px;
+  }
+  .ama-scurve-wrap {
+    display: none;
+  }
+  .ama-vision-track {
+    height: 460vh !important;
+  }
+  .ama-vision-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 0;
+  }
+  .ama-portal-mask {
+    display: none;
+  }
+}
+
+/* Hide legacy floating voice/whatsapp clutter overlap only slightly via safe margins */
+html.page-amaterasu .bm-voice-launcher {
+  bottom: 24px !important;
+  left: 24px !important;
+}
+
+html.page-amaterasu .floating-support-hint {
+  display: none !important;
+}
+
+/* ============================================================================
+   12. JOURNEY PAGE (/journey — Amaterasu /aleph Experience)
+   ============================================================================ */
+
+.jrn-hero {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--ama-ink);
+  background:
+    radial-gradient(ellipse 58% 62% at 50% 46%, #ffffff 0%, rgba(255, 255, 255, 0.94) 36%, rgba(212, 243, 252, 0.62) 66%, rgba(164, 214, 244, 0.56) 86%, rgba(182, 192, 244, 0.58) 100%),
+    linear-gradient(var(--app-deg, 168deg), #d4eef9 0%, #f7fbfe 48%, #d7dffc 100%);
+}
+
+.jrn-profile-section {
+  position: relative;
+  color: var(--ama-ink);
+  background:
+    radial-gradient(ellipse 50% 42% at 10% 12%, rgba(132, 205, 238, 0.34) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 48% at 92% 88%, rgba(117, 205, 214, 0.32) 0%, transparent 70%),
+    #f1f6f8;
+  overflow: hidden;
+}
+
+.jrn-question-pill {
+  border-radius: 999px;
+  border: 1px solid rgba(27, 41, 120, 0.14);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 22px 54px -26px rgba(27, 41, 120, 0.28);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.3s ease;
+}
+
+.jrn-question-pill:hover {
+  border-color: rgba(117, 205, 214, 0.85);
+}
+
+.jrn-chaos-track {
+  position: relative;
+  height: 400vh;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf6fc 42%, #c7e8f6 76%, #050f4b 96%, #050f4b 100%);
+  color: var(--ama-ink);
+}
+
+.jrn-chaos-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.jrn-twin-track {
+  position: relative;
+  height: 360vh;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgba(63, 143, 184, 0.56) 0%, rgba(24, 57, 105, 0.45) 45%, transparent 75%),
+    linear-gradient(180deg, #050f4b 0%, #0a1b66 48%, #143974 100%);
+  color: #ffffff;
+}
+
+.jrn-twin-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jrn-circuit-track {
+  position: relative;
+  height: 300vh;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(30, 62, 146, 0.45) 0%, transparent 72%),
+    linear-gradient(180deg, #071464 0%, #0b1c6d 60%, #0e2478 100%);
+  color: #ffffff;
+}
+
+.jrn-circuit-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jrn-optimal-section {
+  position: relative;
+  background: #ffffff;
+  color: var(--ama-ink);
+  overflow: hidden;
+}
+
+.jrn-waitlist-section {
+  position: relative;
+  color: var(--ama-ink);
+  background: radial-gradient(ellipse 78% 78% at var(--app-x, 52%) var(--app-y, 46%), #ffffff 28%, #ccebf8 68%, #84cdee 100%);
+  overflow: hidden;
+}
+
+.jrn-waitlist-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 41, 120, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -24px rgba(27, 41, 120, 0.28);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.jrn-waitlist-pill:focus-within {
+  border-color: rgba(52, 35, 184, 0.48);
+  box-shadow: 0 26px 64px -20px rgba(42, 57, 142, 0.35);
+}
+
+@media (max-width: 900px) {
+  .jrn-chaos-track {
+    height: 320vh;
+  }
+  .jrn-twin-track {
+    height: 290vh;
+  }
+  .jrn-circuit-track {
+    height: 250vh;
+  }
+  .jrn-waitlist-pill {
+    flex-direction: column;
+    border-radius: 26px;
+    padding: 14px;
+    align-items: stretch;
+  }
+}

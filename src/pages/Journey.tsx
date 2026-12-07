@@ -1,0 +1,1099 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
+
+import AmaterasuChrome from "@/components/amaterasu/AmaterasuChrome";
+import { SCurveDivider } from "@/components/amaterasu/AmaterasuAtmosphere";
+import { useAmaterasuTransition } from "@/components/amaterasu/AmaterasuTransition";
+import {
+  ChaosOrderCanvas,
+  DigitalTwinTunnelCanvas,
+  QuantumCircuitCanvas,
+  ScrollOdometer,
+} from "@/components/amaterasu/JourneyCanvases";
+import usePageClass from "@/experience/usePageClass";
+import {
+  BELIEF_COPY,
+  BUSINESS_GROWTH_COPY,
+  CONTACT_COPY,
+  HOME_COPY,
+  PROBLEM_COPY,
+  SOLUTIONS_COPY,
+  WHY_BRANDMINT_COPY,
+} from "@/lib/constants";
+
+/* ============================================================================
+   AUTHENTIC BRANDMINT COPY MAPPED TO AMATERASU /ALEPH JOURNEY CHAPTERS
+   ============================================================================ */
+
+const DIAGNOSTIC_QUESTIONS = [
+  {
+    id: "q1",
+    tag: "OPPORTUNITY LEAKAGE",
+    text: "Where is your business quietly losing enquiries before your team even has time to reply?",
+  },
+  {
+    id: "q2",
+    tag: "IMMEDIATE CLARITY",
+    text: "Which repetitive daily tasks can be simplified or automated immediately for faster execution?",
+  },
+  {
+    id: "q3",
+    tag: "PRACTICAL AI FIT",
+    text: "Which AI tools and connected systems actually matter for your next stage of sustainable growth?",
+  },
+];
+
+const JOURNEY_STAGE_NOTES = [
+  "A practical starting point that uncovers where you lose enquiries and what can be improved immediately.",
+  "A focused ₹999 1-on-1 growth conversation to prioritize bottlenecks and establish your 30-day roadmap.",
+  "Your custom connected architecture across WhatsApp, CRM, AI agents, and marketing channels.",
+  "End-to-end practical implementation of workflows that capture, follow up, and book appointments automatically.",
+  "Ongoing strategic & implementation support combining AI leverage, systems thinking, and SOPs.",
+  "Long-term scale partnership turning working systems into documented, repeatable organisational value.",
+];
+
+export default function Journey() {
+  usePageClass("page-amaterasu");
+  const { navigateWithBloom } = useAmaterasuTransition();
+
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [chapterLabel, setChapterLabel] = useState("JOURNEY");
+  const [isLightHeader, setIsLightHeader] = useState(true);
+
+  // Interactive Chapter 2 Question Card Stack + 3D pointer tilt
+  const [activeQuestion, setActiveQuestion] = useState(0);
+  const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
+
+  // Scroll-scrubbed progress for Chapters 3, 4, 5
+  const chaosRef = useRef<HTMLElement | null>(null);
+  const twinRef = useRef<HTMLElement | null>(null);
+  const circuitRef = useRef<HTMLElement | null>(null);
+  const optimalRef = useRef<HTMLElement | null>(null);
+  const waitlistRef = useRef<HTMLElement | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
+
+  const [chaosProgress, setChaosProgress] = useState(0);
+  const [twinProgress, setTwinProgress] = useState(0);
+  const [circuitProgress, setCircuitProgress] = useState(0);
+
+  // Interactive Chapter 6 Growth Journey Ribbon
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+
+  // Chapter 7 Quantum Growth Scan Waitlist Pill Form
+  const [contactInput, setContactInput] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  // Cursor-reactive CSS variables (--app-deg, --app-x, --app-y)
+  useEffect(() => {
+    const root = document.documentElement;
+    const onPointer = (e: PointerEvent) => {
+      const nx = e.clientX / Math.max(1, window.innerWidth);
+      const ny = e.clientY / Math.max(1, window.innerHeight);
+      const deg = 148 + (nx - 0.5) * 44 + (ny - 0.5) * 18;
+      root.style.setProperty("--app-deg", `${deg.toFixed(1)}deg`);
+      root.style.setProperty("--app-x", `${(nx * 100).toFixed(1)}%`);
+      root.style.setProperty("--app-y", `${(ny * 100).toFixed(1)}%`);
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    return () => window.removeEventListener("pointermove", onPointer);
+  }, []);
+
+  // Scroll choreography across all 8 chapters
+  useEffect(() => {
+    let raf = 0;
+
+    const getTrackProgress = (el: HTMLElement | null) => {
+      if (!el) return 0;
+      const r = el.getBoundingClientRect();
+      const travel = Math.max(1, el.offsetHeight - window.innerHeight);
+      return Math.max(0, Math.min(1, -r.top / travel));
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const p = Math.max(0, Math.min(1, y / maxScroll));
+        document.documentElement.style.setProperty("--app-scroll", p.toFixed(4));
+        setScrollProgress(p);
+
+        const cp = getTrackProgress(chaosRef.current);
+        const tp = getTrackProgress(twinRef.current);
+        const qp = getTrackProgress(circuitRef.current);
+        setChaosProgress(cp);
+        setTwinProgress(tp);
+        setCircuitProgress(qp);
+
+        const probeY = window.innerHeight * 0.28;
+        const inEl = (el: HTMLElement | null) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          return r.top <= probeY && r.bottom > probeY;
+        };
+
+        if (inEl(footerRef.current)) {
+          setChapterLabel("CONNECT");
+          setIsLightHeader(false);
+        } else if (inEl(waitlistRef.current)) {
+          setChapterLabel("GROWTH SCAN");
+          setIsLightHeader(true);
+        } else if (inEl(optimalRef.current)) {
+          setChapterLabel("BLUEPRINT");
+          setIsLightHeader(true);
+        } else if (inEl(circuitRef.current)) {
+          setChapterLabel("AI VELOCITY");
+          // Flip header back to light right as white flood completes at exit
+          setIsLightHeader(qp >= 0.88);
+        } else if (inEl(twinRef.current)) {
+          setChapterLabel("CONNECTED OS");
+          setIsLightHeader(false);
+        } else if (inEl(chaosRef.current)) {
+          setChapterLabel("CLARITY");
+          // Flip header to dark right as dark bokeh spheres fill screen at exit
+          setIsLightHeader(cp < 0.87);
+        } else {
+          setChapterLabel("JOURNEY");
+          setIsLightHeader(true);
+        }
+      });
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Derived states for Chapter 3 (Chaos -> Clarity)
+  // Fade text & silhouette out cleanly (0.68 -> 0.78) BEFORE the dark bokeh burst starts (0.78 -> 1.00)
+  const chaosPhase =
+    chaosProgress < 0.25 ? 0 : chaosProgress < 0.52 ? 1 : chaosProgress < 0.78 ? 2 : 3;
+  const chaosStepLabel = `0${Math.min(4, chaosPhase + 1)}`;
+  const silhouetteRise = Math.max(0, 1 - chaosProgress * 4.5) * 48;
+  const chaosContentOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, chaosProgress - 0.68) * 10));
+  const silhouetteOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, chaosProgress - 0.72) * 8));
+
+  // Derived states for Chapter 4 (Digital Twin Tunnel)
+  const twinBeat = twinProgress < 0.34 ? 0 : twinProgress < 0.68 ? 1 : 2;
+
+  // Derived states for Chapter 5 (Quantum Circuit + Rolling Odometer -> 8760 hrs/yr)
+  const circuitBeat = circuitProgress < 0.38 ? 0 : 1;
+  const odometerT = Math.max(0, Math.min(1, (circuitProgress - 0.34) / 0.44));
+  const easedOdometer = 1 - Math.pow(1 - odometerT, 2.2);
+  const odometerValue = Math.round(140 + easedOdometer * (8760 - 140));
+  const whiteExitOpacity = Math.max(0, Math.min(1, (circuitProgress - 0.82) / 0.16));
+
+  const handleScanSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactInput.trim()) return;
+    setSubmitted(true);
+  };
+
+  const whatsappScanUrl = `https://wa.me/919972965677?text=${encodeURIComponent(
+    `Hi BrandMint AI! I'd like to start my Quantum Growth Scan™. My email/contact is: ${
+      contactInput.trim() || "Sharing details here"
+    }`
+  )}`;
+
+  return (
+    <div className="ama-root relative w-full min-h-screen">
+      {/* Persistent Minimal Amaterasu HUD (Light/Dark auto polarity) */}
+      <AmaterasuChrome
+        chapterLabel={chapterLabel}
+        isLightHeader={isLightHeader}
+        scrollProgress={scrollProgress}
+        onOpen3DMachine={() => navigateWithBloom("/")}
+      />
+
+      <main>
+        {/* ====================================================================
+            CHAPTER 1 — MEET YOUR GROWTH JOURNEY (Replicates Amaterasu ℵ₀ Hero)
+           ==================================================================== */}
+        <section className="jrn-hero px-6 sm:px-10 pt-28 pb-20" aria-label="BrandMint Growth Journey">
+          {/* Monumental Translucent Cyan BrandMint Quantum Mark (Amaterasu ℵ₀ focal point) */}
+          <div
+            className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+            aria-hidden="true"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, filter: "blur(14px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+              className="relative flex items-center justify-center"
+            >
+              {/* Soft radial cyan halo behind the mark */}
+              <div
+                className="absolute w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full blur-3xl opacity-55"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(117, 205, 214, 0.42) 0%, rgba(162, 215, 240, 0.25) 48%, transparent 72%)",
+                }}
+              />
+              <svg
+                viewBox="0 0 620 420"
+                className="w-[min(86vw,640px)] h-auto"
+                fill="none"
+              >
+                <defs>
+                  <linearGradient id="jrnMarkGrad" x1="0%" y1="15%" x2="100%" y2="85%">
+                    <stop offset="0%" stopColor="#6ecfe0" stopOpacity="0.58" />
+                    <stop offset="52%" stopColor="#9de3ee" stopOpacity="0.46" />
+                    <stop offset="100%" stopColor="#c7eff7" stopOpacity="0.24" />
+                  </linearGradient>
+                </defs>
+                {/* Monumental airy orbital infinity / quantum mint monogram */}
+                <circle
+                  cx="260"
+                  cy="210"
+                  r="142"
+                  stroke="url(#jrnMarkGrad)"
+                  strokeWidth="36"
+                />
+                <path
+                  d="M170 296 C230 225, 295 162, 376 112"
+                  stroke="url(#jrnMarkGrad)"
+                  strokeWidth="26"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="438"
+                  cy="272"
+                  r="48"
+                  stroke="url(#jrnMarkGrad)"
+                  strokeWidth="20"
+                />
+              </svg>
+            </motion.div>
+          </div>
+
+          {/* Delicate S-Curve Hairline dropping toward Chapter 2 */}
+          <SCurveDivider light />
+
+          {/* Editorial Content Overlay (Right-of-center column matching Amaterasu /aleph) */}
+          <div className="relative z-10 max-w-6xl mx-auto w-full mt-auto pt-44 sm:pt-56">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-8">
+              <div className="lg:col-span-5 lg:col-start-7 flex flex-col gap-5">
+                <motion.span
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.2 }}
+                  className="ama-eyebrow"
+                  style={{ color: "#1b2978" }}
+                >
+                  <i />
+                  <span>MEET YOUR GROWTH JOURNEY</span>
+                </motion.span>
+
+                <motion.h1
+                  initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ duration: 0.85, delay: 0.3 }}
+                  className="text-3xl sm:text-4xl lg:text-[42px] font-light leading-[1.15] tracking-[-0.025em]"
+                  style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+                >
+                  {HOME_COPY.coreMessage}
+                </motion.h1>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.85, delay: 0.42 }}
+                  className="text-base sm:text-[17px] leading-[1.7] font-light"
+                  style={{ color: "rgba(27, 41, 120, 0.82)" }}
+                >
+                  {HOME_COPY.heroDescription}
+                </motion.p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 2 — YOUR BUSINESS, MAPPED (Replicates Amaterasu .profile)
+           ==================================================================== */}
+        <section
+          className="jrn-profile-section py-28 sm:py-36 px-6 sm:px-10"
+          aria-label="Your Business Mapped"
+        >
+          <div className="relative z-10 max-w-4xl mx-auto text-center">
+            <motion.h2
+              initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="text-4xl sm:text-6xl lg:text-[68px] font-light leading-[1.06] tracking-[-0.03em]"
+              style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+            >
+              Your Business,
+              <br />
+              Mapped
+            </motion.h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.8, delay: 0.12 }}
+              className="mt-7 text-base sm:text-lg font-light leading-[1.75] max-w-xl mx-auto"
+              style={{ color: "rgba(27, 41, 120, 0.80)" }}
+            >
+              {BUSINESS_GROWTH_COPY.scanDesc} Before recommending a single tool, our{" "}
+              <strong className="font-medium text-[#1b2978]">{BUSINESS_GROWTH_COPY.scanTitle}</strong>{" "}
+              maps your real enquiries, workflows, and daily bottlenecks.
+            </motion.p>
+
+            {/* Interactive 3D Perspective Frosted-Glass Diagnostic Pills */}
+            <div
+              className="mt-16 relative max-w-2xl mx-auto min-h-[250px] sm:min-h-[270px] flex flex-col items-center justify-center cursor-pointer select-none"
+              style={{ perspective: "1100px" }}
+              onMouseMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+                const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+                setCardTilt({ rx: -ny * 10, ry: nx * 12 });
+              }}
+              onMouseLeave={() => setCardTilt({ rx: 0, ry: 0 })}
+              onClick={() => setActiveQuestion((i) => (i + 1) % DIAGNOSTIC_QUESTIONS.length)}
+              role="region"
+              aria-label="Interactive business diagnostic questions"
+            >
+              {DIAGNOSTIC_QUESTIONS.map((q, idx) => {
+                const offset =
+                  (idx - activeQuestion + DIAGNOSTIC_QUESTIONS.length) %
+                  DIAGNOSTIC_QUESTIONS.length;
+                // offset 0 = front active, 1 = mid receding, 2 = back receding
+                const translateY = offset === 0 ? 0 : offset === 1 ? 66 : 118;
+                const scale = offset === 0 ? 1 : offset === 1 ? 0.91 : 0.82;
+                const opacity = offset === 0 ? 1 : offset === 1 ? 0.58 : 0.28;
+                const blurPx = offset === 0 ? 0 : offset === 1 ? 1.5 : 3.5;
+
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveQuestion((curr) =>
+                        idx === curr ? (curr + 1) % DIAGNOSTIC_QUESTIONS.length : idx
+                      );
+                    }}
+                    className="jrn-question-pill absolute left-0 right-0 px-6 sm:px-8 py-5 sm:py-6 flex items-center gap-4 sm:gap-5 text-left cursor-pointer"
+                    style={{
+                      zIndex: 30 - offset * 10,
+                      opacity,
+                      filter: `blur(${blurPx}px)`,
+                      transform: `translateY(${translateY - 40}px) scale(${scale}) rotateX(${
+                        offset === 0 ? cardTilt.rx : cardTilt.rx * 0.4
+                      }deg) rotateY(${offset === 0 ? cardTilt.ry : cardTilt.ry * 0.4}deg)`,
+                    }}
+                  >
+                    {/* Amaterasu-style Sine Wave Icon */}
+                    <span className="w-10 h-10 rounded-full border border-[#1b2978]/15 bg-[#f1f6f8] flex items-center justify-center shrink-0">
+                      <svg width="20" height="12" viewBox="0 0 24 14" fill="none" aria-hidden="true">
+                        <path
+                          d="M2 7 C5 1, 8 13, 12 7 C16 1, 19 13, 22 7"
+                          stroke="#0abc8d"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-[#0abc8d] font-semibold mb-1">
+                        0{idx + 1} · {q.tag}
+                      </span>
+                      <span
+                        className="block text-sm sm:text-base font-light leading-snug"
+                        style={{ color: "#1b2978" }}
+                      >
+                        &ldquo;{q.text}&rdquo;
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.2em] text-[#1b2978]/55">
+              Click any card to cycle diagnostic questions ({activeQuestion + 1} /{" "}
+              {DIAGNOSTIC_QUESTIONS.length})
+            </p>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 3 — FROM CHAOS TO CLARITY (Scroll-Pinned + Dark Bokeh Burst)
+           ==================================================================== */}
+        <section
+          ref={chaosRef}
+          className="jrn-chaos-track"
+          aria-label="From Chaos to Clarity"
+        >
+          <div className="jrn-chaos-sticky">
+            {/* Centered Rim-Lit AI Silhouette Sculpture rising on scroll */}
+            <div
+              className="pointer-events-none absolute inset-0 flex items-end justify-center overflow-hidden z-10"
+              style={{ opacity: silhouetteOpacity }}
+            >
+              <div
+                className="relative flex items-end justify-center"
+                style={{
+                  transform: `translate3d(6%, ${silhouetteRise}px, 0) scale(${
+                    0.96 + chaosProgress * 0.08
+                  })`,
+                  transition: "transform 120ms linear",
+                }}
+              >
+                {/* Cyan luminous rim aura behind silhouette */}
+                <div
+                  className="absolute bottom-[18%] w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full blur-3xl opacity-65"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(117, 205, 214, 0.58) 0%, rgba(132, 205, 238, 0.22) 55%, transparent 74%)",
+                  }}
+                />
+                <img
+                  src="/hero-ai-muse.png?v=3"
+                  alt=""
+                  aria-hidden="true"
+                  className="relative h-[min(78vh,700px)] w-auto object-contain select-none"
+                  style={{
+                    filter:
+                      "contrast(1.12) saturate(0.42) brightness(0.94) drop-shadow(0 0 36px rgba(117, 205, 214, 0.55))",
+                    WebkitMaskImage:
+                      "linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%)",
+                    maskImage:
+                      "linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%)",
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Canvas Layer: Neural Wave Ribbon -> Constellation Matrix -> Dark Bokeh Implosion */}
+            <ChaosOrderCanvas progress={chaosProgress} />
+
+            {/* Left Editorial Narrative Column (Blur-to-Sharp Phases 01 -> 03, fades cleanly before bokeh) */}
+            <div
+              className="relative z-30 max-w-6xl mx-auto w-full px-6 sm:px-10"
+              style={{
+                opacity: chaosContentOpacity,
+                pointerEvents: chaosContentOpacity < 0.1 ? "none" : "auto",
+              }}
+            >
+              <div className="max-w-md flex flex-col gap-6">
+                {/* Circular Step Ring Indicator (Amaterasu 01 -> 04 cursor ring aesthetic) */}
+                <div className="inline-flex items-center gap-3.5">
+                  <div className="relative w-12 h-12 flex items-center justify-center">
+                    <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+                      <circle
+                        cx="24"
+                        cy="24"
+                        r="21"
+                        fill="none"
+                        stroke="rgba(27,41,120,0.16)"
+                        strokeWidth="1.2"
+                      />
+                      <circle
+                        cx="24"
+                        cy="24"
+                        r="21"
+                        fill="none"
+                        stroke="#0abc8d"
+                        strokeWidth="1.6"
+                        strokeDasharray={132}
+                        strokeDashoffset={132 * (1 - chaosProgress)}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="absolute font-mono text-[10px] font-semibold tracking-[0.12em] text-[#1b2978]">
+                      {chaosStepLabel}
+                    </span>
+                  </div>
+                  <span className="ama-eyebrow" style={{ color: "#1b2978" }}>
+                    <i />
+                    <span>FROM CHAOS TO CLARITY</span>
+                  </span>
+                </div>
+
+                {/* Phase-Synced Editorial Reveal */}
+                <AnimatePresence mode="wait">
+                  {chaosPhase === 0 && (
+                    <motion.div
+                      key="chaos-p0"
+                      initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
+                      transition={{ duration: 0.45 }}
+                    >
+                      <h2
+                        className="text-4xl sm:text-6xl font-light leading-[1.04] tracking-[-0.03em]"
+                        style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+                      >
+                        Clear
+                        <br />
+                        Paths
+                        <br />
+                        Ahead
+                      </h2>
+                      <p
+                        className="mt-5 text-base font-light leading-relaxed"
+                        style={{ color: "rgba(27, 41, 120, 0.80)" }}
+                      >
+                        {PROBLEM_COPY.subtitle}
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {chaosPhase === 1 && (
+                    <motion.div
+                      key="chaos-p1"
+                      initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
+                      transition={{ duration: 0.45 }}
+                    >
+                      <div
+                        className="text-5xl sm:text-6xl font-light leading-[1.04] tracking-[-0.03em]"
+                        style={{ fontFamily: "var(--ama-font-display)" }}
+                      >
+                        <div style={{ color: "rgba(27, 41, 120, 0.34)" }}>Chaos</div>
+                        <div style={{ color: "#1b2978" }}>Order</div>
+                      </div>
+                      <p
+                        className="mt-5 text-base font-light leading-relaxed"
+                        style={{ color: "rgba(27, 41, 120, 0.84)" }}
+                      >
+                        {PROBLEM_COPY.summary} We turn scattered WhatsApp chats, ads, and manual
+                        follow-ups into one connected representation of order.
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {chaosPhase >= 2 && (
+                    <motion.div
+                      key="chaos-p2"
+                      initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
+                      transition={{ duration: 0.45 }}
+                    >
+                      <h2
+                        className="text-3xl sm:text-5xl font-light leading-[1.08] tracking-[-0.03em]"
+                        style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+                      >
+                        One Living
+                        <br />
+                        Operating Blueprint
+                      </h2>
+                      <p
+                        className="mt-5 text-base font-light leading-relaxed"
+                        style={{ color: "rgba(27, 41, 120, 0.84)" }}
+                      >
+                        {BUSINESS_GROWTH_COPY.approachDesc} We map your customer, workflow, and team
+                        into a repeatable system ready for AI speed.
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 4 — CONNECTED OPERATING SYSTEM (Dark Polarity + 3D Z-Tunnel)
+           ==================================================================== */}
+        <section
+          ref={twinRef}
+          className="jrn-twin-track"
+          aria-label="Connected Operating System"
+        >
+          <div className="jrn-twin-sticky px-6 sm:px-10">
+            <DigitalTwinTunnelCanvas progress={twinProgress} />
+
+            {/* Centered Blur-In Editorial Beats Inside Concentric Z-Tunnel */}
+            <div className="relative z-20 max-w-2xl mx-auto text-center">
+              <AnimatePresence mode="wait">
+                {twinBeat === 0 && (
+                  <motion.div
+                    key="twin-0"
+                    initial={{ opacity: 0, scale: 0.96, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, scale: 1.04, filter: "blur(10px)" }}
+                    transition={{ duration: 0.5 }}
+                    className="flex flex-col items-center gap-5"
+                  >
+                    <span className="ama-eyebrow text-[#75cdd6]">
+                      <i />
+                      <span>MARKETING FIRST · SYSTEMS SECOND</span>
+                    </span>
+                    <p
+                      className="text-2xl sm:text-3xl font-light leading-[1.42] tracking-[-0.015em]"
+                      style={{ fontFamily: "var(--ama-font-display)", color: "#ffffff" }}
+                    >
+                      {SOLUTIONS_COPY.philosophyText}
+                    </p>
+                  </motion.div>
+                )}
+
+                {twinBeat === 1 && (
+                  <motion.div
+                    key="twin-1"
+                    initial={{ opacity: 0, scale: 0.96, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, scale: 1.04, filter: "blur(10px)" }}
+                    transition={{ duration: 0.5 }}
+                    className="flex flex-col items-center gap-5"
+                  >
+                    <span className="ama-eyebrow text-[#75cdd6]">
+                      <i />
+                      <span>END-TO-END WORKFLOW SYNTHESIS</span>
+                    </span>
+                    <p
+                      className="text-2xl sm:text-3xl font-light leading-[1.42] tracking-[-0.015em]"
+                      style={{ fontFamily: "var(--ama-font-display)", color: "#ffffff" }}
+                    >
+                      We connect WhatsApp enquiries, AI voice &amp; chat agents, CRM records, and
+                      on-time follow-ups into one calm operating system around your customers.
+                    </p>
+                  </motion.div>
+                )}
+
+                {twinBeat === 2 && (
+                  <motion.div
+                    key="twin-2"
+                    initial={{ opacity: 0, scale: 0.95, filter: "blur(12px)" }}
+                    animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
+                    transition={{ duration: 0.55 }}
+                    className="flex flex-col items-center gap-5"
+                  >
+                    <h2
+                      className="text-4xl sm:text-6xl lg:text-[72px] font-light leading-[1.06] tracking-[-0.03em]"
+                      style={{ fontFamily: "var(--ama-font-display)", color: "#ffffff" }}
+                    >
+                      Predictable growth at
+                      <br />
+                      AI speed
+                    </h2>
+                    <p className="text-sm sm:text-base text-white/75 font-light max-w-md">
+                      {BELIEF_COPY.beliefs[1].title} {BELIEF_COPY.beliefs[1].subtitle}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 5 — QUANTUM CIRCUIT LATTICE + ROLLING ODOMETER (8760 HRS/YR)
+           ==================================================================== */}
+        <section
+          ref={circuitRef}
+          className="jrn-circuit-track"
+          aria-label="Continuous AI Velocity"
+        >
+          <div className="jrn-circuit-sticky px-6 sm:px-10">
+            <QuantumCircuitCanvas progress={circuitProgress} />
+
+            {/* Centered Stat Narrative & Rolling Odometer */}
+            <div
+              className="relative z-20 max-w-2xl mx-auto text-center"
+              style={{ opacity: Math.max(0, 1 - whiteExitOpacity * 1.4) }}
+            >
+              <AnimatePresence mode="wait">
+                {circuitBeat === 0 ? (
+                  <motion.div
+                    key="circ-0"
+                    initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
+                    transition={{ duration: 0.45 }}
+                    className="flex flex-col items-center gap-5"
+                  >
+                    <span className="ama-eyebrow text-[#75cdd6]">
+                      <i />
+                      <span>ZERO MISSED ENQUIRIES</span>
+                    </span>
+                    <p
+                      className="text-xl sm:text-3xl font-light leading-[1.45]"
+                      style={{ fontFamily: "var(--ama-font-display)", color: "#ffffff" }}
+                    >
+                      Manual follow-ups stall after office hours and high-intent leads go cold in
+                      minutes. BrandMint AI keeps your growth system awake around the clock.
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="circ-1"
+                    initial={{ opacity: 0, scale: 0.96, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, scale: 1.04, filter: "blur(10px)" }}
+                    transition={{ duration: 0.45 }}
+                    className="flex flex-col items-center gap-4"
+                  >
+                    <ScrollOdometer value={odometerValue} />
+                    <p className="text-base sm:text-xl font-light text-white/90 max-w-md leading-relaxed">
+                      BrandMint AI systems run{" "}
+                      <span className="text-[#75cdd6] font-normal">8,760 hours every year</span>{" "}
+                      — instant replies, automatic CRM updates, and 99.9% uptime.
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Pure Luminous White Flood Exit into Chapter 6 */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-30 bg-white"
+              style={{ opacity: whiteExitOpacity }}
+            />
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 6 — YOUR GROWTH BLUEPRINT FOUND (Pure Luminous White Calm)
+           ==================================================================== */}
+        <section
+          ref={optimalRef}
+          className="jrn-optimal-section py-32 sm:py-44 px-6 sm:px-10"
+          aria-label="Your Growth Blueprint Found"
+        >
+          <SCurveDivider light />
+
+          <div className="relative z-10 max-w-6xl mx-auto">
+            {/* Calm Centered 3-Line Display Heading */}
+            <motion.div
+              initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+              className="text-center max-w-3xl mx-auto mb-24"
+            >
+              <h2
+                className="text-4xl sm:text-6xl lg:text-[74px] font-light leading-[1.04] tracking-[-0.03em]"
+                style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+              >
+                Your Growth
+                <br />
+                Blueprint
+                <br />
+                Found
+              </h2>
+            </motion.div>
+
+            {/* Right-of-Center Editorial Block */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 mb-20">
+              <div className="lg:col-span-5 lg:col-start-7 flex flex-col gap-4">
+                <span className="ama-eyebrow" style={{ color: "#1b2978" }}>
+                  <i />
+                  <span>CASH FLOW NOW → SCALE LATER</span>
+                </span>
+                <p
+                  className="text-base sm:text-lg font-light leading-[1.75]"
+                  style={{ color: "rgba(27, 41, 120, 0.82)" }}
+                >
+                  {WHY_BRANDMINT_COPY.promise}
+                </p>
+              </div>
+            </div>
+
+            {/* Interactive 6-Stage BrandMint Growth Journey Strip */}
+            <div className="max-w-5xl mx-auto pt-10 border-t border-[#1b2978]/10">
+              <div className="flex flex-wrap justify-center gap-2.5">
+                {BUSINESS_GROWTH_COPY.journeySteps.map((stepName, idx) => {
+                  const isActive = idx === activeStageIdx;
+                  return (
+                    <button
+                      key={stepName}
+                      type="button"
+                      onClick={() => setActiveStageIdx(idx)}
+                      className={`px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer border ${
+                        isActive
+                          ? "bg-[#1b2978] text-white border-[#1b2978] shadow-[0_12px_28px_-12px_rgba(27,41,120,0.6)]"
+                          : "bg-[#f1f6f8] text-[#1b2978]/80 border-[#1b2978]/12 hover:border-[#0abc8d]"
+                      }`}
+                    >
+                      <span className="font-mono text-[10px] opacity-70 mr-1.5">0{idx + 1}</span>
+                      {stepName}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStageIdx}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28 }}
+                  className="mt-7 text-center max-w-xl mx-auto"
+                >
+                  <p
+                    className="text-base sm:text-lg font-light leading-relaxed"
+                    style={{ color: "rgba(27, 41, 120, 0.84)" }}
+                  >
+                    {JOURNEY_STAGE_NOTES[activeStageIdx]}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 7 — GET YOUR QUANTUM GROWTH SCAN (Sky Aura + Ribbon Arcs + Pill)
+           ==================================================================== */}
+        <section
+          ref={waitlistRef}
+          className="jrn-waitlist-section py-32 sm:py-40 px-6 sm:px-10"
+          aria-label="Start Your Quantum Growth Scan"
+        >
+          {/* Giant Translucent Intersecting Geometric Ribbon Arcs (Amaterasu .waitlist .shape) */}
+          <svg
+            viewBox="0 0 1440 760"
+            preserveAspectRatio="xMidYMid slice"
+            className="pointer-events-none absolute inset-0 w-full h-full opacity-55"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="jrnRibbonA" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+                <stop offset="50%" stopColor="#9cdcf4" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.08" />
+              </linearGradient>
+              <linearGradient id="jrnRibbonB" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.78" />
+                <stop offset="60%" stopColor="#75cdd6" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.04" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M-120 680 C240 200, 620 40, 1560 320"
+              stroke="url(#jrnRibbonA)"
+              strokeWidth="120"
+              strokeLinecap="round"
+            />
+            <path
+              d="M1520 680 C1120 180, 680 90, -120 340"
+              stroke="url(#jrnRibbonB)"
+              strokeWidth="96"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <div className="relative z-10 max-w-3xl mx-auto text-center">
+            <h2
+              className="text-4xl sm:text-6xl lg:text-[66px] font-light leading-[1.06] tracking-[-0.03em]"
+              style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+            >
+              Start your
+              <br />
+              Quantum Growth Scan™
+            </h2>
+
+            <p
+              className="mt-6 text-base sm:text-lg font-light leading-[1.7] max-w-xl mx-auto"
+              style={{ color: "rgba(27, 41, 120, 0.82)" }}
+            >
+              {CONTACT_COPY.subtitle}
+            </p>
+
+            {/* Amaterasu-Style Unified Pill Input Bar */}
+            <div className="mt-10 max-w-xl mx-auto">
+              {!submitted ? (
+                <form onSubmit={handleScanSubmit} className="jrn-waitlist-pill">
+                  <input
+                    type="text"
+                    name="contact"
+                    value={contactInput}
+                    onChange={(e) => setContactInput(e.target.value)}
+                    placeholder="Work email or WhatsApp number"
+                    required
+                    aria-label="Work email or WhatsApp number"
+                    className="flex-1 bg-transparent border-0 outline-none text-sm sm:text-base font-light text-[#1b2978] placeholder:text-[#1b2978]/45 py-2.5"
+                  />
+                  <button type="submit" className="ama-pill-btn shrink-0 justify-center">
+                    <span className="ama-dot" />
+                    <span>GET GROWTH SCAN</span>
+                  </button>
+                </form>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="p-6 rounded-3xl bg-white/85 backdrop-blur-md border border-[#1b2978]/15 shadow-xl flex flex-col items-center gap-4"
+                >
+                  <div className="inline-flex items-center gap-2 text-[#0abc8d] font-mono text-xs uppercase tracking-[0.16em] font-semibold">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Growth Scan Request Ready</span>
+                  </div>
+                  <p className="text-sm sm:text-base font-light text-[#1b2978]/85">
+                    We&apos;ve captured <strong className="font-medium">{contactInput}</strong>.
+                    Continue directly on WhatsApp for an instant response or schedule a full call.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <a
+                      href={whatsappScanUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ama-pill-btn"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 text-[#75cdd6]" />
+                      <span>CONFIRM ON WHATSAPP</span>
+                    </a>
+                    <Link to="/contact" className="ama-pill-outline is-light">
+                      <span>BOOK DISCOVERY CALL</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+
+              <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b2978]/60">
+                Complimentary Diagnostic · Or start with a ₹999 1-on-1 Growth Consultation
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            CHAPTER 8 — SHARED RADIANT CLOSING FOOTER (Dark Polarity)
+           ==================================================================== */}
+        <footer
+          ref={footerRef}
+          className="ama-footer-section px-6 sm:px-10 pt-28 pb-24"
+        >
+          <SCurveDivider />
+
+          <div className="relative z-10 max-w-6xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
+            <div className="lg:col-span-6 flex flex-col gap-8">
+              <h2
+                className="text-4xl sm:text-5xl lg:text-[66px] font-light leading-[1.04] tracking-[-0.03em]"
+                style={{ fontFamily: "var(--ama-font-display)", color: "#ffffff" }}
+              >
+                Building
+                <br />
+                systems that help
+                <br />
+                people grow.
+              </h2>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link to="/contact" className="ama-pill-btn">
+                  <span className="ama-dot" />
+                  <span>BOOK DISCOVERY CALL</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => navigateWithBloom("/")}
+                  className="ama-pill-outline"
+                >
+                  <span>BACK TO VISION</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 lg:col-start-9 flex flex-col gap-8">
+              <nav className="flex flex-col gap-2" aria-label="Footer navigation">
+                <button
+                  type="button"
+                  onClick={() => navigateWithBloom("/")}
+                  className="text-left text-2xl sm:text-3xl font-light text-white/55 hover:text-white transition-colors bg-transparent border-0 p-0 cursor-pointer"
+                  style={{ fontFamily: "var(--ama-font-display)" }}
+                >
+                  Vision
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="text-left text-2xl sm:text-3xl font-light text-white transition-colors bg-transparent border-0 p-0 cursor-pointer"
+                  style={{ fontFamily: "var(--ama-font-display)" }}
+                >
+                  Journey
+                </button>
+                {[
+                  { label: "Solutions", href: "/solutions" },
+                  { label: "Business Growth", href: "/business-growth" },
+                  { label: "Quantum Weave", href: "/quantum-weave" },
+                ].map((link) => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    className="text-2xl sm:text-3xl font-light text-white/55 hover:text-white transition-colors"
+                    style={{ fontFamily: "var(--ama-font-display)" }}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="flex flex-col gap-2 font-mono text-[10.5px] tracking-[0.18em] uppercase text-white/75">
+                <a
+                  href="https://www.linkedin.com/in/brandmint-ai-b04477424/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#75cdd6] transition-colors"
+                >
+                  LINKEDIN
+                </a>
+                <a
+                  href="https://www.instagram.com/team.brandmint/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#75cdd6] transition-colors"
+                >
+                  INSTAGRAM
+                </a>
+                <a
+                  href="https://www.youtube.com/@BrandmintAi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#75cdd6] transition-colors"
+                >
+                  YOUTUBE
+                </a>
+                <a
+                  href="mailto:connect@brandmintai.io"
+                  className="hover:text-[#75cdd6] transition-colors"
+                >
+                  CONNECT@BRANDMINTAI.IO
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 max-w-6xl mx-auto w-full mt-20 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] font-mono text-white/65 pr-16">
+            <span>
+              © {new Date().getFullYear()} {CONTACT_COPY.companyName} · {CONTACT_COPY.closingLine}
+            </span>
+            <div className="flex flex-wrap gap-4">
+              <a href="/privacy-policy/" className="hover:text-white">
+                Privacy
+              </a>
+              <a href="/terms-and-conditions/" className="hover:text-white">
+                Terms
+              </a>
+              <a href="/cookie-policy/" className="hover:text-white">
+                Cookies
+              </a>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,13 @@
+import {useEffect,useRef,useState} from 'react';
+import {Pause,Play} from 'lucide-react';
+import LivingCurrent from './LivingCurrent';
+import opening from './opening-scene.json';
+export default function OpeningWorld(){
+ const host=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null);const [paused,setPaused]=useState(false);
+ useEffect(()=>{const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');let raf=0,target=0;
+  const reconcile=()=>{raf=0;if(!host.current||reduced.matches||paused)return;host.current.style.setProperty('--opening-progress',String(target));const v=video.current;if(v?.readyState&&Number.isFinite(v.duration)){const desired=target*Math.max(0,v.duration-.1);if(!v.seeking&&Math.abs(v.currentTime-desired)>.04)v.currentTime=desired;if(v.seeking)raf=requestAnimationFrame(reconcile);}};
+  const update=()=>{if(!host.current)return;const hero=host.current.closest('.brand-hero') as HTMLElement;target=Math.max(0,Math.min(1,window.scrollY/Math.max(1,hero?.offsetHeight||window.innerHeight)));if(!raf)raf=requestAnimationFrame(reconcile);};
+  const pointer=(e:PointerEvent)=>{if(!host.current||host.current.getBoundingClientRect().bottom<0||e.pointerType!=='mouse'||paused||reduced.matches)return;host.current.style.setProperty('--hero-x',`${(e.clientX/window.innerWidth-.5)*-1.2}%`);host.current.style.setProperty('--hero-y',`${(e.clientY/window.innerHeight-.5)*-1}%`);};window.addEventListener('scroll',update,{passive:true});window.addEventListener('pointermove',pointer,{passive:true});reduced.addEventListener('change',update);const v=video.current;v?.addEventListener('loadeddata',update);v?.addEventListener('seeked',update);update();return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',update);window.removeEventListener('pointermove',pointer);reduced.removeEventListener('change',update);v?.removeEventListener('loadeddata',update);v?.removeEventListener('seeked',update);};
+ },[paused]);
+ return <><div className={`hero-cinema opening-world ${paused?'opening-paused':''}`} ref={host}><div className="hero-world"><img src={opening.poster} alt="BrandMint AI: a connected business system in mint glass"/>{opening.video&&<video ref={video} src={opening.video} preload="auto" muted playsInline aria-hidden="true"/>}</div><LivingCurrent paused={paused}/><div className="hero-world-shade"/></div><button type="button" className="hero-world-control" aria-label={paused?'Resume 3D motion':'Pause 3D motion'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?<Play size={14}/>:<Pause size={14}/>}<span>{paused?'Resume motion':'Pause motion'}</span></button></>;
+}

@@ -1,0 +1,501 @@
+/* ============================================================================
+   BrandMint AI — Light Pearl (Default) & Switchable Dark Obsidian Design System
+   Brand Palette: Indigo #3423B8 · Mint #0ABC8D · Cool Pearl #F7F9FC
+   ============================================================================ */
+
+:root,
+html[data-theme="light"] {
+  --k-bg: #F7F9FC;
+  --k-bg-alt: #EEF2F9;
+  --k-surface: #FFFFFF;
+  --k-surface-2: #F1F5FB;
+  --k-stage: #F3F6FC;
+  --k-border: rgba(20, 35, 63, 0.1);
+  --k-border-strong: rgba(20, 35, 63, 0.16);
+  --k-border-hot: rgba(10, 188, 141, 0.55);
+  --k-mint: #0ABC8D;
+  --k-mint-text: #068966;
+  --k-indigo: #3423B8;
+  --k-indigo-text: #3423B8;
+  --k-text: #14233F;
+  --k-muted: #52637A;
+  --k-shadow: 0 18px 46px -22px rgba(20, 35, 63, 0.16), 0 2px 8px -2px rgba(20, 35, 63, 0.06);
+  --k-grid-line: rgba(52, 35, 184, 0.055);
+}
+
+html[data-theme="dark"] {
+  --k-bg: #05060B;
+  --k-bg-alt: #080C16;
+  --k-surface: rgba(14, 20, 36, 0.9);
+  --k-surface-2: rgba(255, 255, 255, 0.045);
+  --k-stage: #05070E;
+  --k-border: rgba(255, 255, 255, 0.09);
+  --k-border-strong: rgba(255, 255, 255, 0.16);
+  --k-border-hot: rgba(42, 245, 184, 0.48);
+  --k-mint: #2AF5B8;
+  --k-mint-text: #2AF5B8;
+  --k-indigo: #818CF8;
+  --k-indigo-text: #A5B4FC;
+  --k-text: #F4F7FB;
+  --k-muted: #94A3B8;
+  --k-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --k-grid-line: rgba(148, 163, 184, 0.05);
+}
+
+/* ============================================================================
+   1. CLEAN BRAND LOGO LOCKUP (Symbol on left, "BrandMint AI" beside it)
+   ============================================================================ */
+
+.bm-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.bm-logo-mark {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.bm-logo-sm .bm-logo-mark {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.bm-wordmark {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif) !important;
+  font-weight: 700 !important;
+  font-size: 20px !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1 !important;
+}
+
+.bm-logo .bm-w-brand,
+.bm-logo .bm-w-ai {
+  color: #3423B8 !important;
+  -webkit-text-fill-color: #3423B8 !important;
+  text-shadow: none !important;
+}
+
+.bm-logo .bm-w-mint {
+  color: #0ABC8D !important;
+  -webkit-text-fill-color: #0ABC8D !important;
+  text-shadow: none !important;
+}
+
+/* Dark header / dark mode / dark footer wordmark legibility */
+html[data-theme="dark"] .brand-nav .bm-logo .bm-w-brand,
+html[data-theme="dark"] .brand-nav .bm-logo .bm-w-ai,
+footer .bm-logo .bm-w-brand,
+footer .bm-logo .bm-w-ai {
+  color: #A5B4FC !important;
+  -webkit-text-fill-color: #A5B4FC !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dark"] .brand-nav .bm-logo .bm-w-mint,
+footer .bm-logo .bm-w-mint {
+  color: #2AF5B8 !important;
+  -webkit-text-fill-color: #2AF5B8 !important;
+  text-shadow: none !important;
+}
+
+/* ============================================================================
+   2. PAGE & NAVBAR BASE STYLING (Light Pearl Default + Dark Obsidian)
+   ============================================================================ */
+
+html.page-kinetic,
+html.page-kinetic body {
+  background-color: var(--k-bg) !important;
+  color: var(--k-text) !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html.page-kinetic .kinetic-main {
+  background-color: var(--k-bg) !important;
+  color: var(--k-text) !important;
+}
+
+.k-heading {
+  color: var(--k-text) !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main :is(h1, h2, h3, h4, h5, h6) {
+  color: #14233F !important;
+}
+
+html.page-kinetic[data-theme="dark"] .kinetic-main :is(h1, h2, h3, h4, h5, h6) {
+  color: #F4F7FB !important;
+}
+
+/* Light Navbar (default) */
+html:not([data-theme="dark"]) .brand-nav {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(20, 35, 63, 0.08) !important;
+}
+
+html:not([data-theme="dark"]) .brand-nav nav a,
+html:not([data-theme="dark"]) .brand-nav nav button {
+  color: #334155 !important;
+}
+
+html:not([data-theme="dark"]) .brand-nav nav a:hover {
+  color: #3423B8 !important;
+  background: rgba(52, 35, 184, 0.07) !important;
+}
+
+html:not([data-theme="dark"]) .bm-theme-toggle {
+  background: #F1F5FB;
+  border-color: rgba(20, 35, 63, 0.14);
+  color: #14233F;
+}
+
+html:not([data-theme="dark"]) .bm-theme-toggle:hover {
+  border-color: #3423B8;
+  color: #3423B8;
+}
+
+/* Dark Navbar (when toggled to dark) */
+html[data-theme="dark"] .brand-nav {
+  background: rgba(5, 6, 11, 0.82) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html[data-theme="dark"] .brand-nav nav > a,
+html[data-theme="dark"] .brand-nav nav > div > div > a,
+html[data-theme="dark"] .brand-nav nav > div > div > button {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .brand-nav nav a:hover {
+  color: #2AF5B8 !important;
+  background: rgba(42, 245, 184, 0.08) !important;
+}
+
+html[data-theme="dark"] .brand-nav > div > div:last-child > a {
+  background: #2AF5B8 !important;
+  color: #05060B !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="dark"] .bm-theme-toggle {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #F4F7FB !important;
+}
+
+html[data-theme="dark"] .bm-theme-toggle * {
+  color: #F4F7FB !important;
+}
+
+html[data-theme="dark"] .bm-theme-toggle:hover {
+  border-color: #2AF5B8 !important;
+  color: #2AF5B8 !important;
+}
+
+html[data-theme="dark"] .bm-theme-toggle:hover * {
+  color: #2AF5B8 !important;
+}
+
+html[data-theme="dark"] .brand-nav button[aria-label="Toggle menu"] {
+  color: #2AF5B8 !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ============================================================================
+   3. KINETIC SURFACES, PANELS & GRADIENTS
+   ============================================================================ */
+
+.k-section {
+  background-color: var(--k-bg) !important;
+  color: var(--k-text);
+}
+
+.k-section-alt {
+  background-color: var(--k-bg-alt) !important;
+  color: var(--k-text);
+  border-top: 1px solid var(--k-border);
+}
+
+.k-panel {
+  background: var(--k-surface);
+  border: 1px solid var(--k-border);
+  box-shadow: var(--k-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.k-panel-hot {
+  border-color: var(--k-border-hot);
+  box-shadow: var(--k-shadow), 0 0 38px -18px var(--k-mint);
+}
+
+.k-stage {
+  background: var(--k-stage);
+  border: 1px solid var(--k-border);
+}
+
+.k-grid-bg {
+  background-image:
+    linear-gradient(var(--k-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--k-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.k-text-gradient {
+  background: linear-gradient(105deg, #3423B8 0%, #0ABC8D 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="dark"] .k-text-gradient {
+  background: linear-gradient(105deg, #FFFFFF 8%, #2AF5B8 58%, #818CF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ============================================================================
+   4. LIGHT THEME HARMONIZATION OVER EXISTING DARK UTILITY CLASSES
+   Ensures every kinetic component & page renders crisply in Light Pearl default
+   while switching seamlessly back to Obsidian in data-theme="dark"
+   ============================================================================ */
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#05060B\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#05070E\] {
+  background-color: #F7F9FC !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#070A13\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#070B14\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#070B15\]\/90 {
+  background-color: #EEF2F9 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0A0E1A\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0A0F1D\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0B101D\] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 4px 16px -8px rgba(20, 35, 63, 0.12);
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0F1A2B\]\/95,
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0F1E2D\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0E1B2B\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0D1E2E\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0F242D\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0A2226\] {
+  background-color: #E7FAF4 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#08131E\]\/95 {
+  background-color: #FFFFFF !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0B1525\]\/92 {
+  background-color: #FFFFFF !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#180E16\]\/90 {
+  background-color: #FFF1F2 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/\[0\.02\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/\[0\.03\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/\[0\.04\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/\[0\.05\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/\[0\.06\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/5 {
+  background-color: #F4F7FC !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-white\/10 {
+  background-color: rgba(20, 35, 63, 0.08) !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .border-white\/\[0\.06\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .border-white\/\[0\.07\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .border-white\/\[0\.08\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .border-white\/10,
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .border-white\/15 {
+  border-color: rgba(20, 35, 63, 0.11) !important;
+}
+
+/* Text legibility in Light Pearl mode */
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .\!text-white,
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-white {
+  color: #14233F !important;
+}
+
+/* Keep button text white when button has indigo/emerald dark fill */
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#3423B8\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#3423B8\] *,
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0ABC8D\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#0ABC8D\] * {
+  color: #FFFFFF !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#2AF5B8\] {
+  background-color: #0ABC8D !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px -8px rgba(10, 188, 141, 0.5) !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .bg-\[\#2AF5B8\] * {
+  color: #FFFFFF !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .hover\:bg-\[\#52FAD0\]:hover {
+  background-color: #08A178 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-slate-200 {
+  color: #1E293B !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-slate-400 {
+  color: #52637A !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-\[\#2AF5B8\],
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-\[\#2AF5B8\]\/90 {
+  color: #068966 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-\[\#818CF8\] {
+  color: #3423B8 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-\[\#C7D2FE\] {
+  color: #3423B8 !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-rose-300,
+html.page-kinetic:not([data-theme="dark"]) .kinetic-main .text-rose-400 {
+  color: #BE123C !important;
+}
+
+/* Preserve QuantumWeaveFilm dark SVG showcase contrast inside light mode */
+html.page-kinetic:not([data-theme="dark"]) .qw-film {
+  background: #101324 !important;
+}
+
+/* Light Logo Strip */
+html.page-kinetic:not([data-theme="dark"]) .kinetic-logo-strip,
+html.page-kinetic:not([data-theme="dark"]) .kinetic-logo-strip > section {
+  background: #FFFFFF !important;
+  border-color: rgba(20, 35, 63, 0.08) !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-logo-strip p {
+  color: #52637A !important;
+}
+
+html.page-kinetic:not([data-theme="dark"]) .kinetic-logo-strip li {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 6px 12px !important;
+}
+
+/* Dark Logo Strip */
+html.page-kinetic[data-theme="dark"] .kinetic-logo-strip,
+html.page-kinetic[data-theme="dark"] .kinetic-logo-strip > section {
+  background: #070A13 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.page-kinetic[data-theme="dark"] .kinetic-logo-strip p {
+  color: #94A3B8 !important;
+}
+
+html.page-kinetic[data-theme="dark"] .kinetic-logo-strip li {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 8px 18px !important;
+  height: auto !important;
+}
+
+/* Footer harmony */
+html.page-kinetic[data-theme="dark"] footer {
+  background: #060811 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Never leave kinetic sections invisible during fast scroll */
+html.page-kinetic .kinetic-main > section,
+html.page-kinetic .kinetic-main .slide-enter {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* ============================================================================
+   5. KINETIC ANIMATIONS
+   ============================================================================ */
+
+@keyframes k-packet-flow {
+  0% { transform: translateX(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(400%); opacity: 0; }
+}
+
+@keyframes k-radar-sweep {
+  0% { transform: translateY(0%); opacity: 0.15; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { transform: translateY(100%); opacity: 0.15; }
+}
+
+@keyframes k-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes k-pulse-ring {
+  0% { transform: scale(0.85); opacity: 0.8; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.k-animate-beam {
+  animation: k-packet-flow 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.k-animate-radar {
+  animation: k-radar-sweep 3.2s ease-in-out infinite alternate;
+}
+
+.k-animate-orbit {
+  animation: k-orbit-spin 22s linear infinite;
+}
+
+.k-animate-ring {
+  animation: k-pulse-ring 2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-animate-beam,
+  .k-animate-radar,
+  .k-animate-orbit,
+  .k-animate-ring {
+    animation: none !important;
+  }
+}

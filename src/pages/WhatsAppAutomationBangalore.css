@@ -1,0 +1,82 @@
+/* Scoped to .bmwa: designed not to disturb existing site styles.
+   Theme: the Our Works / home palette — night #101324, ink #15182e, violet #4230c5 (hover #5840ee),
+   lavender #b2a1ff / #e9e5ff, mint #0bbb94 / #4be6bf, paper #fafbff, muted #62677e, line #e1e3ef.
+   Dark hero, banner and closing section; light paper sections in between, as on the home page. */
+.bmwa { --ink:#15182e; --muted:#62677e; --bg:#fafbff; --night:#101324; --panel:#fff; --stroke:#e1e3ef; --violet:#4230c5; --violet-hover:#5840ee; --lav:#b2a1ff; --mint:#0bbb94; --mint-bright:#4be6bf; color:var(--ink); background:var(--bg); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.6; }
+.bmwa * { box-sizing:border-box; }
+.bmwa a { color:inherit; text-decoration:none; }
+.bmwa h1,.bmwa h2,.bmwa h3,.bmwa p { margin-top:0; }
+.bmwa h1,.bmwa h2,.bmwa h3 { letter-spacing:-.04em; line-height:1.12; color:inherit; }
+.bmwa h1 { font-size:clamp(2.6rem,5.6vw,5.7rem); font-weight:700; margin-bottom:25px; }
+.bmwa h2 { font-size:clamp(2rem,4vw,3.55rem); font-weight:700; margin-bottom:22px; }
+.bmwa h3 { font-size:1.25rem; margin-bottom:12px; }
+.bmwa em { color:var(--violet); font-style:normal; }
+.bmwa-wrap { width:min(1160px,calc(100% - 40px)); margin-inline:auto; }
+
+/* Header */
+.bmwa-topbar { min-height:82px; display:flex; align-items:center; justify-content:space-between; gap:22px; width:100%; padding:0 max(20px,calc((100% - 1250px)/2)); background:var(--night); border-bottom:1px solid #2c3455; position:relative; z-index:2; }
+.bmwa-logo { display:inline-flex; }
+.bmwa-topbar nav { display:flex; gap:27px; color:#c9cde3; font-size:.89rem; }
+.bmwa-topbar nav a:hover { color:var(--lav); }
+.bmwa-nav-cta { background:var(--violet); color:#fff!important; border:1px solid #8672ff55; padding:11px 19px; border-radius:30px; font-size:.88rem; font-weight:700; transition:background .2s; }
+.bmwa-nav-cta:hover { background:var(--violet-hover); }
+
+/* Hero (dark) */
+.bmwa-hero { padding:93px 0 100px; color:#fff; background:radial-gradient(ellipse at 80% 30%,#4632b955,transparent 55%),radial-gradient(ellipse at 15% 90%,#13aa9020,transparent 60%),var(--night); }
+.bmwa-hero em,.bmwa-last em { background:linear-gradient(100deg,#b2a1ff 2%,#4be6bf 95%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+.bmwa-hero-grid { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:62px; }
+.bmwa-eyebrow,.bmwa-kicker { color:var(--violet); font-weight:700; letter-spacing:.16em; font-size:.74rem; }
+.bmwa-hero .bmwa-eyebrow { color:#b6bbd3; }
+.bmwa-eyebrow { margin-bottom:20px; }.bmwa-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#32dfb2; box-shadow:0 0 0 5px #25d8aa14; margin-right:10px; }
+.bmwa-lede { color:#a6acc4; font-size:1.09rem; max-width:590px; line-height:1.85; }
+.bmwa-actions { display:flex; align-items:center; flex-wrap:wrap; gap:25px; margin-top:33px; }
+
+/* Buttons: Our Works primary */
+.bmwa-button { display:inline-flex; justify-content:center; align-items:center; gap:14px; background:var(--violet); color:#fff!important; border:1px solid #8672ff55; padding:15px 23px; border-radius:13px; font-weight:700; font-size:.94rem; box-shadow:0 6px 30px #4230c51c; transition:transform .2s,background .2s,box-shadow .2s; }
+.bmwa-button:hover { transform:translateY(-2px); background:var(--violet-hover); box-shadow:0 9px 35px #6447ff40; }
+.bmwa-button-outline { background:transparent; color:var(--violet)!important; border:1px solid var(--violet); box-shadow:none; }
+.bmwa-link { color:#fff!important; font-size:.91rem; font-weight:650; border-bottom:1px solid #72788f; padding-bottom:3px; }
+.bmwa-link:hover { border-color:var(--mint-bright); }
+.bmwa-hero-points { display:flex; flex-wrap:wrap; gap:11px 20px; font-size:.78rem; color:#a6acc4; margin-top:31px; }
+
+/* Chat illustration */
+.bmwa-illustration { border:1px solid #6c5c9b55; border-radius:22px; background:radial-gradient(ellipse at 50% 30%,#2b2552,#171a38 70%); padding:14px; box-shadow:0 30px 100px #05060d60,inset 0 1px #9f95f71a; transform:rotate(1deg); color:#fff; }
+.bmwa-illus-top { display:flex; align-items:center; gap:12px; padding:12px 13px 18px; border-bottom:1px solid #ffffff14; }
+.bmwa-avatar { display:grid; place-items:center; background:#fff; width:39px; height:39px; border-radius:50%; overflow:hidden; }
+.bmwa-avatar img { width:100%; height:100%; object-fit:cover; }
+.bmwa-illus-top strong,.bmwa-illus-top small { display:block; }.bmwa-illus-top small { color:#a1abc6; font-size:.72rem; }.bmwa-online { color:#32dfb2; margin-left:auto; }
+.bmwa-chat-body { padding:22px 13px 18px; display:flex; flex-direction:column; gap:13px; min-height:333px; }
+.bmwa-bubble { max-width:83%; border-radius:12px; font-size:.85rem; padding:11px 14px; line-height:1.45; }
+.bmwa-bubble.incoming { background:#ffffff14; align-self:flex-start; }.bmwa-bubble.outgoing { background:var(--violet); align-self:flex-end; }
+.bmwa-options { display:flex; gap:8px; align-self:flex-end; flex-wrap:wrap; justify-content:flex-end; }.bmwa-options span { font-size:.71rem; color:var(--mint-bright); border:1px solid #4be6bf66; border-radius:8px; padding:7px 9px; }
+.bmwa-flow { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:13px 8px; border-top:1px solid #ffffff14; font-size:.69rem; color:#e2e6f5; }.bmwa-flow span { background:#ffffff10; border-radius:6px; padding:7px 8px; }.bmwa-flow b { color:var(--mint-bright); }
+.bmwa-illus-caption { text-align:center; color:#8992ac; font-size:.67rem; margin:4px 0 0; }
+
+/* Lavender strip, as on Our Works */
+.bmwa-strip { background:#e9e5ff; border-bottom:1px solid #dcd5ff; }.bmwa-strip-inner { padding:22px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; color:#382694; font-size:.85rem; font-weight:650; }
+
+/* Light sections */
+.bmwa-section { padding:104px 0; }.bmwa-section-heading { max-width:735px; margin-bottom:42px; }.bmwa-section-heading>p:last-child,.bmwa-muted { color:var(--muted); font-size:1.02rem; max-width:650px; }
+.bmwa-section a:not(.bmwa-button) { color:var(--violet); border-bottom:1px solid #b2a1ff; }
+.bmwa-section a:not(.bmwa-button):hover { color:var(--mint); }
+.bmwa-card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.bmwa-card { border:1px solid var(--stroke); padding:33px 26px; border-radius:18px; background:#fff; min-height:220px; box-shadow:0 10px 30px #15182e08; transition:transform .3s,border-color .3s,box-shadow .3s; }
+.bmwa-card:hover { transform:translateY(-4px); border-color:#b2a1ff; box-shadow:0 18px 45px #4230c51a; }
+.bmwa-card-num { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:#efecff; color:var(--violet); font-size:.82rem; font-weight:700; margin-bottom:26px; }.bmwa-card p { color:var(--muted); font-size:.91rem; margin-bottom:0; }
+.bmwa-section-alt { background:#f0f1fa; }.bmwa-split { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }.bmwa-split .bmwa-button { margin-top:18px; }
+.bmwa-usecases { display:grid; gap:12px; }.bmwa-usecases div { display:flex; align-items:flex-start; gap:13px; padding:22px; border:1px solid var(--stroke); background:#fff; border-radius:13px; color:var(--ink); font-size:.95rem; }.bmwa-usecases span { color:var(--mint); font-weight:850; }
+.bmwa-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }.bmwa-steps article { padding-top:26px; border-top:2px solid var(--violet); }.bmwa-steps article>span { color:var(--violet); font-weight:800; font-size:.85rem; }.bmwa-steps h3 { margin-top:18px; }.bmwa-steps p { font-size:.92rem; color:var(--muted); }
+
+/* Dark banner */
+.bmwa-banner { background:radial-gradient(ellipse at 85% 50%,#4632b955,transparent 60%),var(--night); color:#fff; padding:55px 0; }.bmwa-banner .bmwa-kicker { color:var(--mint-bright); }.bmwa-banner-inner { display:flex; align-items:center; justify-content:space-between; gap:24px; }.bmwa-banner h2 { font-size:clamp(1.8rem,3vw,2.65rem); }.bmwa-banner p:last-child { color:#a6acc4; margin-bottom:0; }
+
+/* FAQ */
+.bmwa-faq-list { max-width:850px; }.bmwa-faq details { border-bottom:1px solid var(--stroke); padding:19px 0; }.bmwa-faq summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:18px; font-weight:700; list-style:none; font-size:1.02rem; }.bmwa-faq summary::-webkit-details-marker { display:none; }.bmwa-faq summary span { font-size:1.4rem; color:var(--violet); transition:transform .2s; }.bmwa-faq details[open] summary span { transform:rotate(45deg); }.bmwa-faq details p { color:var(--muted); margin:13px 38px 0 0; }
+
+/* Closing section and footer (dark) */
+.bmwa-last { text-align:center; padding:100px 0 105px; color:#fff; background:radial-gradient(ellipse at 50% 100%,#4632b955,transparent 65%),var(--night); }.bmwa-last .bmwa-kicker { color:var(--mint-bright); }.bmwa-last h2 { max-width:780px; margin-inline:auto; }.bmwa-last p:not(.bmwa-kicker) { color:#a6acc4; margin-bottom:30px; }.bmwa-contact { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; color:#c9cde3; margin-top:28px; font-size:.9rem; }.bmwa-contact a:hover { color:var(--mint-bright); }
+.bmwa-footer { background:var(--night); color:#fff; border-top:1px solid #2c3455; padding:35px 0; }.bmwa-footer>.bmwa-wrap { display:flex; justify-content:space-between; gap:30px; align-items:center; }.bmwa-footer p { max-width:570px; font-size:.79rem; color:#a6acc4; margin:5px 0 0; }.bmwa-footer .bmwa-wrap>div:last-child { display:flex; gap:18px; font-size:.85rem; }.bmwa-footer a:hover { color:var(--lav); }
+
+@media(max-width:900px){ .bmwa-hero-grid,.bmwa-split { grid-template-columns:1fr; gap:45px; }.bmwa-illustration { max-width:560px; transform:none; }.bmwa-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.bmwa-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }.bmwa-banner-inner { align-items:flex-start; flex-direction:column; } }
+@media(max-width:620px){ .bmwa-wrap { width:min(100% - 32px,1160px); }.bmwa-topbar { padding:0 16px; min-height:72px; }.bmwa-topbar nav { display:none; }.bmwa-nav-cta { font-size:.76rem; padding:9px 12px; }.bmwa-hero { padding:62px 0 70px; }.bmwa-hero-grid { gap:38px; }.bmwa-section { padding:72px 0; }.bmwa-card-grid,.bmwa-steps { grid-template-columns:1fr; }.bmwa-card { min-height:0; }.bmwa-card-num { margin-bottom:20px; }.bmwa-strip-inner { display:grid; gap:8px; }.bmwa-actions { align-items:flex-start; gap:18px; flex-direction:column; }.bmwa-illustration { padding:8px; }.bmwa-bubble { font-size:.77rem; }.bmwa-illus-caption { font-size:.61rem; }.bmwa-flow { font-size:.59rem; }.bmwa-flow span { padding:6px 5px; }.bmwa-footer>.bmwa-wrap { align-items:flex-start; flex-direction:column; }.bmwa-footer .bmwa-wrap>div:last-child { flex-wrap:wrap; }.bmwa-last { padding:75px 0; } }
+@media(prefers-reduced-motion:reduce){ .bmwa-button,.bmwa-card { transition:none; } }

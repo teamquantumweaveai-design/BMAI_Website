@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BrandMint AI · Local film studio</title><style>body{background:#101a16;color:#dff9e8;font:16px Arial;margin:30px}button,a{display:inline-block;background:#91efc2;color:#123222;padding:15px 25px;border:0;border-radius:6px;margin:15px 10px 15px 0}canvas{display:block;width:min(1100px,100%);height:auto}#stage{display:none}</style></head><body><h1>BrandMint AI · Local film studio</h1><p>Original 24-second 3D systems story. All rendering takes place locally.</p><button id="record">Render the brand story</button><span id="status">Ready to render</span><a id="download" hidden download="brandmint-story.webm">Download rendered film</a><canvas id="film" width="1600" height="900"></canvas><canvas id="stage"></canvas><script type="module">
+import {createMintScene} from '/src/experience/mintScene.ts';
+const film=document.querySelector('#film'),stage=document.querySelector('#stage'),ctx=film.getContext('2d');
+const scene=createMintScene(stage,true);scene.resize(1100,900);
+const chapters=[
+ {eyebrow:'THE OPPORTUNITY',title:['Identify the','business problem.'],copy:'The challenge is often not a lack of technology. It is a lack of connected, practical systems.',tags:['Enquiries','Repetitive tasks','Disconnected tools']},
+ {eyebrow:'THE ARCHITECTURE',title:['Build the','right workflow.'],copy:'AI agents, WhatsApp Business automation, AI opportunity mapping, AI executive assistant workflows, and AI-powered business growth systems.',tags:['AI Agents','WhatsApp Automation','Business Systems']},
+ {eyebrow:'THE IMPLEMENTATION',title:['Implement it.','Connect your CRM.'],copy:'Automate WhatsApp enquiries, qualify leads, streamline follow-ups and connect your CRM.',tags:['Lead intake','Qualification','Automated follow-ups']},
+ {eyebrow:'THE OUTCOME',title:['Measure it.','Improve it.'],copy:'Build systems that can be documented, taught and scaled.',tags:['Speed','Clarity','Consistency']}
+];
+function wrap(text,x,y,max,line){let words=text.split(' '),row='';for(const word of words){if(ctx.measureText(row+word).width>max&&row){ctx.fillText(row,x,y);y+=line;row='';}row+=word+' ';}ctx.fillText(row,x,y);}
+function frame(t){
+ const index=Math.min(3,Math.floor(t/6)),c=chapters[index],local=t%6;
+ ctx.fillStyle='#101a16';ctx.fillRect(0,0,1600,900);
+ const glow=ctx.createRadialGradient(1110,390,40,1110,390,650);glow.addColorStop(0,'#1c4030');glow.addColorStop(1,'#101a16');ctx.fillStyle=glow;ctx.fillRect(0,0,1600,900);
+ scene.renderAt(t,0,0,index);ctx.drawImage(stage,490,0,1100,900);
+ const fade=Math.min(1,local*2,(6-local)*2);ctx.globalAlpha=Math.max(.04,fade);
+ ctx.fillStyle='#91efc2';ctx.font='500 16px Arial';ctx.fillText(c.eyebrow,95,244);
+ ctx.fillStyle='#eefbf3';ctx.font='500 65px Arial';c.title.forEach((l,i)=>ctx.fillText(l,90,335+i*77));
+ ctx.fillStyle='#acc5b4';ctx.font='23px Arial';wrap(c.copy,95,510,470,35);
+ ctx.globalAlpha=1;
+ ctx.font='600 22px Arial';ctx.fillStyle='#dff9e8';ctx.fillText('BrandMint AI',95,90);ctx.font='13px Arial';ctx.fillStyle='#83a28f';ctx.fillText('BUILDING SYSTEMS THAT HELP PEOPLE GROW.',95,118);
+ ctx.fillStyle='#628a70';ctx.font='12px Arial';ctx.fillText('AI · AUTOMATION · GROWTH · DIGITAL TRANSFORMATION',95,800);
+ ctx.font='15px Arial';c.tags.forEach((label,i)=>{const x=870+i*210;ctx.fillStyle='#193b29';ctx.beginPath();ctx.roundRect(x-15,720,195,50,7);ctx.fill();ctx.fillStyle='#bce5ca';ctx.fillText(label,x,751);});
+ ctx.fillStyle='#31513e';ctx.fillRect(95,840,1410,2);ctx.fillStyle='#91efc2';ctx.fillRect(95,840,1410*Math.min(1,t/24),2);
+ ctx.fillStyle='#8fb69c';ctx.font='13px Arial';ctx.textAlign='right';ctx.fillText('BENGALURU, INDIA',1505,90);ctx.textAlign='left';
+}
+frame(2);
+document.querySelector('#record').onclick=async()=>{
+ const button=document.querySelector('#record'),status=document.querySelector('#status');button.disabled=true;
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ const stream=film.captureStream(30);const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{const a=document.querySelector('#download');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.hidden=false;status.textContent='Film rendered successfully';stream.getTracks().forEach(t=>t.stop());button.disabled=false;scene.dispose();};
+ recorder.start();const started=performance.now();
+ function tick(){const t=(performance.now()-started)/1000;frame(Math.min(t,23.99));status.textContent=`Rendering ${Math.min(24,Math.floor(t))} / 24 seconds`;if(t<24)requestAnimationFrame(tick);else recorder.stop();}tick();
+};
+</script></body></html>

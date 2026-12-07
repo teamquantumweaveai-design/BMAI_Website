@@ -1,0 +1,21 @@
+/* Sequential movement without clipping a program's information. */
+.editorial-home #programs .program-stack>div{position:relative!important;top:0;scroll-margin-top:0;will-change:translate,scale,rotate}
+@media(min-width:900px){.editorial-home #programs .program-stack>div.program-can-pin{position:sticky!important;top:calc(95px + var(--program-index)*4px)}}
+@media(prefers-reduced-motion:no-preference){
+ .sequence-ready>.program-entry{transition:opacity .75s,translate .9s cubic-bezier(.16,1,.3,1),scale .9s cubic-bezier(.16,1,.3,1),rotate .9s cubic-bezier(.16,1,.3,1),transform .35s ease-out!important}
+ .sequence-ready>.program-entry:not(.program-entered){opacity:.18;translate:0 65px;scale:.97;rotate:x 5deg}
+ .sequence-ready>.program-entry.program-entered{opacity:1;translate:0 0;scale:1;rotate:x 0deg}
+ .motion-unit{transition:opacity .7s ease var(--reveal-delay,0ms),translate .9s cubic-bezier(.16,1,.3,1) var(--reveal-delay,0ms),scale .9s ease var(--reveal-delay,0ms),filter .7s ease!important}
+ .motion-unit:not(.motion-entered){opacity:.25;translate:0 32px}
+ .motion-unit[data-reveal=left]:not(.motion-entered){translate:-30px 10px}
+ .motion-unit[data-reveal=right]:not(.motion-entered){translate:30px 10px}
+ .motion-unit[data-reveal=depth]:not(.motion-entered){translate:0 25px;scale:.96}
+ .motion-unit.motion-entered{opacity:1;translate:0 0;scale:1;filter:none}
+ .program-entered .artifact-stack{animation:program-unfold .95s cubic-bezier(.16,1,.3,1) both}
+ @keyframes program-unfold{from{opacity:.15;translate:0 30px;scale:1.35}to{opacity:1;translate:0 0;scale:1.5}}
+}
+.opening-description .hero-description{font-size:16px;line-height:1.7}.editorial-home #programs .program-stack p.text-sm{font-size:16px;line-height:1.7}.program-stack .text-xs:not(.font-mono){font-size:15px;line-height:1.6}.program-stack .program-visual{contain:paint}.cinematic-after .story-transcript p{font-size:16px;line-height:1.7}.editorial-home #programs .program-stack .font-mono{font-size:12px}.program-directory a{font-size:13px}
+@media(max-width:899px){.editorial-home #programs .program-stack>div.program-can-pin{position:relative!important;top:0}.motion-unit[data-reveal=left]:not(.motion-entered),.motion-unit[data-reveal=right]:not(.motion-entered){translate:0 25px}.program-entered .artifact-stack{animation-name:none}}
+@media(max-width:600px){.opening-description .hero-description{font-size:16px;line-height:1.7}.opening-information{padding-top:65px}.program-stack .text-xs:not(.font-mono){font-size:15px}.program-directory a{font-size:12px}.program-stack .program-visual{height:210px!important;min-height:210px!important}}
+@media(prefers-reduced-motion:reduce){.editorial-home #programs .program-stack>div.program-can-pin{position:relative!important;top:0}.motion-unit,.program-entry{opacity:1!important;translate:none!important;scale:1!important;rotate:none!important;filter:none!important}}
+.inner-world-hero .brand-gradient-text{background-image:linear-gradient(135deg,#e1ffed,#0abc8d)!important;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}.inner-world-hero a>svg.lucide-arrow-right{display:none}

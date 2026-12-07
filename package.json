@@ -1,0 +1,47 @@
+{
+  "name": "brandmint-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prebuild": "node scripts/build-voice-knowledge.cjs",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "seo:check": "node scripts/seo-check.mjs",
+    "build:local": "tsc && node tools/local-vite.mjs build",
+    "preview:local": "node tools/local-vite.mjs preview",
+    "story:prepare": "node tools/prepare-story.mjs",
+    "check:content": "node tools/check-preservation.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@supabase/supabase-js": "^2.110.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.42.2",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.24.0",
+    "postprocessing": "^6.39.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-router-dom": "^6.22.3",
+    "tailwind-merge": "^3.6.0",
+    "three": "^0.187.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^4.2.1",
+    "esbuild": "^0.21.5",
+    "sharp": "^0.35.6",
+    "typescript": "^5",
+    "vite": "^5.2.0"
+  }
+}

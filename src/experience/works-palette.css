@@ -1,0 +1,197 @@
+/* Home page only: the colour system and buttons of the Our Works page (public/our-works/theme.css).
+   night #101324 · ink #15182e · violet #4230c5 (hover #5840ee) · lavender #b2a1ff / #e9e5ff · mint #0bbb94 · paper #fafbff · muted #62677e · line #e1e3ef.
+   Every rule is scoped with html.page-home (set by usePageClass in Home.tsx), so other pages keep their current colours. */
+html.page-home{
+ --navy:#101324;--blue:#4230c5;--mint:#0bbb94;--green:#4230c5;--paper:#fafbff;--ink:#15182e;--muted:#62677e;--line:#e1e3ef;
+ --brand-navy:#101324;--brand-blue:#4230c5;--brand-mint:#0bbb94;--brand-green:#4230c5;--brand-paper:#fafbff;--brand-text:#15182e;--brand-muted:#62677e;
+ --works-violet:#4230c5;--works-violet-hover:#5840ee;--works-lavender:#b2a1ff;--works-lavender-soft:#e9e5ff;--works-mint-bright:#4be6bf;--works-night:#101324;--works-soft:#f0f1fa;
+}
+html.page-home body{background:#fafbff}
+html.page-home ::selection{background:#4230c5;color:#fff}
+
+/* Dark sections: Works night with the same violet and mint glow as its hero. */
+html.page-home .brand-hero,
+html.page-home .cinematic-story,
+html.page-home .editorial-home #problem,
+html.page-home .editorial-home #ventures,
+html.page-home .editorial-home #contact{background:#101324!important}
+html.page-home .brand-hero:before{background:radial-gradient(ellipse at 80% 30%,#4632b942,transparent 55%),radial-gradient(ellipse at 15% 90%,#13aa9014,transparent 60%)}
+html.page-home .cinematic-after{background:#15182e}
+html.page-home .editorial-home #problem .world-veil,
+html.page-home .editorial-home #contact .world-veil{background:linear-gradient(90deg,#101324f0,#101324b8 70%,#1013247a)}
+html.page-home .brand-nav.nav-cinematic{background:#101324ed!important;border-color:#4230c533}
+html.page-home footer{background:#101324!important;border-color:#2c3455!important}
+
+/* Light sections: Works paper and soft lavender-grey. */
+html.page-home .editorial-home #focus,
+html.page-home .editorial-home #what-we-do,
+html.page-home .editorial-home #partners{background:#f0f1fa!important}
+html.page-home .editorial-home #programs,
+html.page-home .editorial-home #why-brandmint,
+html.page-home .editorial-home #believe{background:#fafbff!important}
+
+/* Type accents: lavender-to-mint gradient emphasis, as on the Works headline. */
+html.page-home .brand-hero h1 em{background:linear-gradient(100deg,#b2a1ff 2%,#4be6bf 95%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html.page-home .hero-eyebrow,html.page-home .hero-topline{color:#b6bbd3}
+html.page-home .handoff-tagline{color:#a6acc4}
+html.page-home .status-dot{background:#32dfb2;box-shadow:0 0 0 5px #25d8aa14}
+html.page-home .section-kicker,html.page-home .editorial-home section .tracking-widest.uppercase{color:#4230c5}
+html.page-home .editorial-home #problem .tracking-widest.uppercase,
+html.page-home .editorial-home #ventures .tracking-widest.uppercase,
+html.page-home .editorial-home #contact .tracking-widest.uppercase,
+html.page-home .cinematic-story .eyebrow{color:#4be6bf}
+
+/* Buttons: Works primary (violet, 13px corners), dark pill for the nav, outlined secondary. */
+html.page-home .mint-button,
+html.page-home .works-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:15px 23px;border-radius:13px;border:1px solid #8672ff55;background:#4230c5;color:#fff;font-size:12px;font-weight:600;box-shadow:0 6px 30px #4230c51c;transition:background .25s,box-shadow .25s,transform .25s}
+html.page-home .mint-button:hover,
+html.page-home .works-button:hover{background:#5840ee;color:#fff;box-shadow:0 9px 35px #6447ff40;transform:translateY(-2px)}
+html.page-home .film-link{color:#fff}
+html.page-home .film-link>span{border-color:#72788f;color:#5ce4bd}
+html.page-home .brand-nav>div>div:last-child>a,
+html.page-home .brand-nav.nav-cinematic>div>div:last-child>a{background:#4230c5!important;color:#fff!important;border-radius:30px}
+html.page-home .brand-nav>div>div:last-child>a:hover{background:#5840ee!important}
+html.page-home .brand-nav.nav-cinematic>div>a>span .text-gradient{color:#b2a1ff;-webkit-text-fill-color:#b2a1ff}
+html.page-home .brand-nav nav a:hover{color:#4230c5}
+html.page-home .brand-nav.nav-cinematic nav a:hover{color:#b2a1ff}
+html.page-home .story-film-play{border-color:#8672ff66;background:#4230c5;color:#fff;border-radius:13px}
+html.page-home .story-film-play:hover{background:#5840ee}
+html.page-home .story-film-more{color:#4be6bf}
+html.page-home .editorial-home a.rounded-full[class*="bg-[#4230c5]"]{border-radius:13px;box-shadow:0 6px 30px #4230c51c;border:1px solid #8672ff55}
+html.page-home .program-directory a:hover,
+html.page-home .program-directory a[aria-current]{background:#4230c5;color:#fff;border-color:#4230c5}
+
+/* Shared header, footer and floating buttons, on the home page only. WhatsApp's own green button is left as it is. */
+html.page-home [class~="bg-[#167958]"],
+html.page-home .bm-voice-launcher{background:#4230c5!important;color:#fff!important}
+html.page-home [class~="bg-[#167958]"]:hover,
+html.page-home .bm-voice-launcher:hover{background:#5840ee!important}
+html.page-home [class~="bg-[#167958]/10"]{background:#4230c51a!important;border-color:#4230c540!important}
+html.page-home [class~="from-[#167958]"]{background-image:linear-gradient(90deg,#4230c5,#6147ff 55%,#0bbb94)!important;box-shadow:0 12px 30px #4230c540!important}
+html.page-home [class*="text-[#167958]"]{color:#4230c5!important}
+html.page-home footer [class*="text-[#167958]"],html.page-home footer [class*="text-[#0abc8d]"]{color:#4be6bf!important}
+
+/* The Problem: readable chips on the dark section. */
+html.page-home .editorial-home #problem .bg-white{background:#1a1d3a!important;border-color:#4230c566!important}
+html.page-home .editorial-home #problem .bg-white p{color:#f1f2fb!important}
+.problem-chip{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:16px 24px;border-radius:16px;font-size:16px;font-weight:600;letter-spacing:.01em;
+ color:#f4f5ff!important;background:linear-gradient(135deg,#232659f0,#171a38f0)!important;border:1px solid #8672ff66!important;box-shadow:0 10px 30px #05061340;
+ transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s}
+.problem-chip:hover{transform:translateY(-4px)!important;border-color:#4be6bf!important;background:linear-gradient(135deg,#2c2f6b,#1b1f45)!important}
+.problem-chip-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:#ff6b6b!important;box-shadow:0 0 0 4px #ff6b6b26}
+
+/* Who we serve: the selected audience's details take the place of the old video. */
+.serve-panel{display:grid;grid-template-columns:minmax(180px,38%) 1fr;min-height:340px;border-radius:24px;overflow:hidden;background:#fff;border:1px solid #e1e3ef;box-shadow:0 24px 60px #15182e12}
+.serve-panel-art{position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 70% 25%,#4632b9aa,transparent 60%),radial-gradient(ellipse at 20% 90%,#13aa9055,transparent 60%),#101324}
+.serve-panel-art i{position:absolute;border:1px solid #b2a1ff40;border-radius:50%;inset:50%;translate:-50% -50%}
+.serve-panel-art i:nth-of-type(1){width:130px;height:130px}.serve-panel-art i:nth-of-type(2){width:200px;height:200px;border-color:#4be6bf30}.serve-panel-art i:nth-of-type(3){width:280px;height:280px;border-style:dashed;animation:serve-orbit 30s linear infinite}
+.serve-panel-icon{position:relative;z-index:1;display:grid;place-items:center;width:92px;height:92px;border-radius:24px;background:linear-gradient(135deg,#4230c5,#6147ff);color:#fff;box-shadow:0 18px 40px #4230c566,inset 0 1px #ffffff40}
+.serve-panel-num{position:absolute;left:22px;top:18px;z-index:1;font:500 13px/1 var(--font-display);letter-spacing:.12em;color:#4be6bf}
+.serve-panel-copy{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:44px 44px}
+.serve-panel-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#4230c5}
+.serve-panel-copy h3{margin:0;font:700 clamp(26px,2.6vw,36px)/1.15 var(--font-display);letter-spacing:-.03em;color:#15182e}
+.serve-panel-copy p{margin:0;font-size:17px;line-height:1.75;color:#62677e;max-width:520px}
+.serve-panel-copy .works-button{align-self:flex-start;margin-top:6px}
+@keyframes serve-orbit{to{rotate:360deg}}
+@media(max-width:700px){.serve-panel{grid-template-columns:1fr;min-height:0}.serve-panel-art{height:190px}.serve-panel-copy{padding:28px 24px}}
+html.page-home .editorial-home #partners .lg\:col-span-8>div{transform:none}
+
+/* Program illustrations. */
+.program-scene{background:radial-gradient(ellipse at 75% 20%,#b2a1ff40,transparent 60%),radial-gradient(ellipse at 15% 95%,#4be6bf30,transparent 55%),linear-gradient(145deg,#efecff,#fafbff)!important;border:1px solid #e1e3ef}
+.program-scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene-scan{animation:scene-scan 3.2s ease-in-out infinite alternate}
+.scene-pulse{animation:scene-pulse 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.scene-gear{transform-box:fill-box;transform-origin:center;animation:serve-orbit 8s linear infinite}
+@keyframes scene-scan{to{transform:translateY(118px)}}
+@keyframes scene-pulse{0%{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(210px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.scene-scan,.scene-pulse,.scene-gear,.serve-panel-art i{animation:none!important}}
+
+/* Quantum Weave venture film (drawn in code). */
+.qw-film{position:relative;margin:0;border-radius:20px;overflow:hidden;border:1px solid #8672ff40;box-shadow:0 30px 80px #05060d60,inset 0 1px #9f95f71a;background:#101324;aspect-ratio:16/10}
+.qw-film svg{display:block;width:100%;height:100%}
+.qw-node-label{font:600 12px var(--font-display,'Manrope',sans-serif);fill:#e2e6f5;letter-spacing:.02em}
+.qw-hub-label{font:700 10px var(--font-display,'Manrope',sans-serif);fill:#b2a1ff;letter-spacing:.22em}
+.qw-kicker{font:600 9.5px var(--font-display,'Manrope',sans-serif);fill:#a1abc6;letter-spacing:.16em}
+.qw-step{font:500 13px var(--font-display,'Manrope',sans-serif);fill:#fff}
+.qw-step-num{fill:#4be6bf;font-weight:700}
+.qw-film-control{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid #b2a1ff55;background:#10132499;color:#e2e6f5;cursor:pointer;transition:background .25s}
+.qw-film-control:hover{background:#4230c5}
+html.page-home #ventures .venture-media-caption{color:#4be6bf}
+html.page-home .editorial-home #ventures .lg\:col-span-5 p{color:#c9cde3!important}
+
+/* Blog page: Our Works theme (dark hero, paper body, white cards, violet buttons). */
+.blog-hero{position:relative;overflow:hidden;background:#101324;color:#fff}
+.blog-hero:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 30%,#4632b955,transparent 55%),radial-gradient(ellipse at 15% 90%,#13aa9022,transparent 60%)}
+.blog-hero h1{color:#fff!important;letter-spacing:-.035em}
+.blog-hero h1 em{font-style:normal;background:linear-gradient(100deg,#b2a1ff 2%,#4be6bf 95%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.blog-hero p{color:#a6acc4!important}
+.blog-chip{display:inline-block;border-radius:999px;border:1px solid #8672ff55;background:#4230c526;padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#c9c0ff}
+.blog-filter{border-radius:999px;border:1px solid #e1e3ef;background:#fff;padding:10px 20px;font-size:14px;font-weight:500;color:#62677e;transition:all .2s}
+.blog-filter:hover{border-color:#4230c5;color:#4230c5}
+.blog-filter.is-selected{background:#4230c5;border-color:#4230c5;color:#fff;box-shadow:0 6px 24px #4230c530}
+.blog-card{border-radius:24px;border:1px solid #e1e3ef;background:#fff;box-shadow:0 10px 30px #15182e08;transition:transform .3s,border-color .3s,box-shadow .3s}
+.blog-card:hover{transform:translateY(-4px);border-color:#b2a1ff;box-shadow:0 18px 45px #4230c51a}
+.blog-read{color:#4230c5;transition:color .2s,gap .2s}.blog-read:hover{color:#0bbb94;gap:12px}
+.blog-cta{background:#101324;color:#fff;position:relative;overflow:hidden}
+.blog-cta h2{color:#fff!important}.blog-cta p{color:#a6acc4!important}
+.blog-cta .works-button{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:15px 23px;border-radius:13px;border:1px solid #8672ff55;background:#4230c5;color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 30px #4230c51c;transition:background .25s,transform .25s}
+.blog-cta .works-button:hover{background:#5840ee;transform:translateY(-2px)}
+.blog-cta-link{display:inline-flex;margin-left:22px;color:#fff;font-size:14px;font-weight:600;border-bottom:1px solid #72788f;padding-bottom:3px}
+.blog-cta-link:hover{border-color:#4be6bf;color:#4be6bf}
+
+/* Blog and WhatsApp pages share the home page's header and floating-button colours. */
+html.page-works [class~="bg-[#167958]"],
+html.page-works .bm-voice-launcher{background:#4230c5!important;color:#fff!important}
+html.page-works [class~="bg-[#167958]"]:hover,
+html.page-works .bm-voice-launcher:hover{background:#5840ee!important}
+html.page-works [class~="bg-[#167958]/10"]{background:#4230c51a!important;border-color:#4230c540!important}
+html.page-works [class~="text-[#167958]"]{color:#4230c5!important}
+html.page-works [class~="from-[#167958]"]{background-image:linear-gradient(90deg,#4230c5,#6147ff 55%,#0bbb94)!important;box-shadow:0 12px 30px #4230c540!important}
+html.page-works footer{background:#101324!important;border-color:#2c3455!important}
+.gs-beam{animation:gs-beam 4.2s cubic-bezier(.45,0,.25,1) infinite}
+.gs-ping{transform-box:fill-box;transform-origin:center;animation:gs-ping 2.1s ease-out infinite}
+@keyframes gs-beam{0%{transform:translateX(60px);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateX(352px);opacity:0}}
+@keyframes gs-ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gs-beam,.gs-ping{animation:none!important}.gs-beam{transform:translateX(250px)}}
+
+/* Headings marked white (e.g. the "Not sure which program fits" banner) were turned dark by the global h1-h6 colour rule. */
+.editorial-home :is(h1,h2,h3,h4,h5,h6).text-white{color:#fff!important}
+.editorial-home #programs .bg-gradient-to-r{background:radial-gradient(ellipse at 85% 30%,#4632b955,transparent 55%),radial-gradient(ellipse at 10% 100%,#13aa9022,transparent 60%),#101324!important;border:1px solid #8672ff33}
+.editorial-home #programs .bg-gradient-to-r p{color:#c9cde3!important}
+.editorial-home #programs .bg-gradient-to-r .font-mono{color:#4be6bf!important}
+
+/* Venture card: the text column no longer carries its own (cut-off looking) gradient box; it sits on the card. */
+html.page-home .editorial-home #ventures .lg\:col-span-5:not(.venture-media){background:none!important;border:0!important;min-height:0!important;box-shadow:none!important}
+
+/* Who We Serve: pinned while scrolling; each step of scroll opens the next audience. */
+.serve-track.is-pinned .serve-sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
+.serve-track.is-pinned .serve-head{margin-bottom:clamp(18px,4vh,48px)}
+.serve-tabs{position:relative}
+.serve-track.is-pinned .serve-tabs:before,.serve-track.is-pinned .serve-tabs:after{content:"";position:absolute;left:-14px;top:6px;width:2px;border-radius:2px}
+.serve-track.is-pinned .serve-tabs:before{height:calc(100% - 12px);background:#e1e3ef}
+.serve-track.is-pinned .serve-tabs:after{height:calc((100% - 12px)*var(--serve-progress,0));background:linear-gradient(#4230c5,#0bbb94)}
+.serve-panel-art{min-height:300px}
+.serve-visual{position:absolute;inset:0;width:100%;height:100%;display:block;animation:serve-visual-in .7s cubic-bezier(.16,1,.3,1)}
+@keyframes serve-visual-in{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+.serve-panel-num{z-index:2;background:#10132499;padding:5px 9px;border-radius:8px}
+@media(max-width:1023px){
+ .serve-tabs{flex-direction:row!important;overflow-x:auto;gap:8px!important;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .serve-tabs::-webkit-scrollbar{display:none}
+ .serve-tabs>button{flex:none;white-space:nowrap;padding:10px 16px!important;font-size:14px;border-color:#e1e3ef!important;background:#fff}
+ .serve-tabs>button[aria-current]{background:#efecff!important;border-color:#4230c5!important}
+ .serve-tabs>button svg{display:none}
+ .serve-track.is-pinned .serve-tabs:before,.serve-track.is-pinned .serve-tabs:after{left:2px;top:auto;bottom:0;width:calc(100% - 4px);height:2px}
+ .serve-track.is-pinned .serve-tabs:after{width:calc((100% - 4px)*var(--serve-progress,0))}
+ #partners .serve-track .grid{gap:16px!important}
+}
+@media(max-width:700px){
+ .serve-panel-art{min-height:0;height:180px}
+ .serve-panel-copy{padding:20px 20px 22px!important;gap:10px!important}
+ .serve-panel-copy h3{font-size:24px!important}
+ .serve-panel-copy p{font-size:14.5px!important;line-height:1.6!important}
+ .serve-track.is-pinned .serve-head h2{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){.serve-visual{animation:none}.serve-visual *{animation:none!important}}
+
+/* overflow:hidden on the section stopped the sticky pin; clip hides overflow the same way without breaking it. */
+html.page-home #partners{overflow:clip!important}

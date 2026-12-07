@@ -1,0 +1,30 @@
+/* BrandMint palette. Blue and green are taken from the BrandMint AI logo (indigo ring #3423B8, green arrow #0ABC8D).
+   Navy backgrounds and the darker green #167958 (white-text buttons, readable) are kept as supporting shades. */
+:root{
+ --brand-navy:#0B1730;
+ --brand-blue:#3423b8;
+ --brand-mint:#0abc8d;
+ --brand-green:#167958;
+ --brand-paper:#F5F7FB;
+ --brand-text:#14233F;
+ --brand-muted:#596B82;
+ --mint:var(--brand-mint);
+ --ink:var(--brand-navy);
+ --paper:var(--brand-paper);
+}
+.brand-hero.opening-editorial,.cinematic-story{background:var(--brand-navy)}
+.opening-world .hero-world-shade{background:linear-gradient(180deg,#0b1730c9 0%,#0b17302b 38%,#0b1730db 86%,#0b1730f5),linear-gradient(90deg,#0b1730d9 0%,#0b173075 38%,transparent 78%)}
+.opening-actions{background:linear-gradient(130deg,#15345bd9,#0b1730bd);border-color:#0abc8d40}
+.handoff-tagline{color:#c7daef;font-size:clamp(12px,1.05vw,15px);letter-spacing:.05em;margin:22px 0 0;line-height:1.7}
+.opening-heading .hero-eyebrow{letter-spacing:.1em;text-transform:uppercase}
+.handoff-solution-detail{margin-top:16px;color:#c9d9ec;font-size:13px;line-height:1.8}
+.handoff-solution-detail summary{cursor:pointer;width:fit-content;color:var(--brand-mint);padding:3px 0}
+.handoff-solution-detail h2{font:500 20px/1.4 var(--font-display);letter-spacing:-.025em;margin:18px 0 10px;color:#edf5ff}
+.handoff-solution-detail h2 br{display:none}
+.handoff-solution-detail h2 em{font-style:normal}
+.handoff-solution-detail p{margin:0;max-width:540px}
+.handoff-solution-detail[open]{padding-bottom:12px}
+.section-kicker{color:var(--brand-green)}
+.mint-button{background:var(--brand-mint);color:var(--brand-navy);border-color:var(--brand-mint)}
+.brand-nav nav a:hover{color:var(--brand-green)}
+@media(max-width:600px){.opening-world .hero-world-shade{background:linear-gradient(180deg,#0b1730ef,#0b173038 35%,#0b1730de 65%,#0b1730f5),linear-gradient(90deg,#0b173080,transparent)}.handoff-tagline{max-width:310px;margin-top:18px}.handoff-solution-detail{font-size:13px}.opening-heading .hero-eyebrow{font-size:9px;line-height:1.6}}

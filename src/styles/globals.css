@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-muted);
+  --color-accent-from: var(--color-accent-from);
+  --color-accent-to: var(--color-accent-to);
+  --color-accent-mid: var(--color-accent-mid);
+  --color-teal-banner: var(--color-teal-banner);
+  --color-footer-bg: var(--color-footer-bg);
+  --color-border-subtle: var(--color-border-subtle);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+:root {
+  /* BrandMint handoff: navy/blue with mint/green accents. */
+  --color-bg: #F5F7FB;                  /* Warm crisp off-white canvas */
+  --color-surface: #FFFFFF;             /* Pure white for cards & nav */
+  --color-surface-subtle: #F5F5F5;      /* Soft neutral container background */
+  --color-text: #14233F;                /* Navy for headings and body text */
+  --color-muted: #596B82;               /* Slate for supporting copy */
+  --color-accent-from: #167958;         /* Brand green */
+  --color-accent-mid: #0abc8d;          /* Logo green highlight */
+  --color-accent-to: #105E43;           /* Deep green hover */
+  --color-teal-banner: #102748;         /* Navy CTA banner */
+  --color-footer-bg: #162B4B;           /* Navy footer */
+  --color-border-subtle: #DCE3EE;       /* Cool neutral divider */
+  
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* Base resets & layouts */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+footer h1, footer h2, footer h3, footer h4, footer h5, footer h6,
+.bg-\[\#102748\] h1, .bg-\[\#102748\] h2, .bg-\[\#102748\] h3, .bg-\[\#102748\] h4 {
+  color: #FFFFFF !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F3F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #DCE3EE;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-from);
+}
+
+/* HubSpot Gradient text utility */
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-accent-from) 0%, var(--color-accent-mid) 50%, var(--color-accent-to) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* HubSpot AI Agent Sunrise Section Gradient */
+.hubspot-sunrise-gradient {
+  background: linear-gradient(135deg, #E3F5EB 0%, #C9EEDC 100%);
+}
+
+/* Subtle glass effect for light theme */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(203, 214, 226, 0.6);
+}
+
+/* Grid background pattern for light theme */
+.grid-bg {
+  background-image: 
+    linear-gradient(rgba(46, 56, 77, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 56, 77, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center;
+}
+
+/* Subtle warm sun glow overlay */
+.mesh-glow {
+  background: radial-gradient(circle at 50% -20%, rgba(22, 121, 88, 0.08) 0%, rgba(119, 220, 176, 0.04) 40%, rgba(248, 249, 250, 0) 70%);
+}
+
+/* Client logo strip: two identical tracks slide left forever (GPU transform only, so it stays smooth) */
+.logo-marquee {
+  display: flex;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.logo-marquee-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 56px;
+  margin: 0;
+  padding: 0 56px 0 0;
+  list-style: none;
+  will-change: transform;
+  animation: logo-marquee 75s linear infinite;
+}
+.logo-marquee:hover .logo-marquee-track { animation-play-state: paused; }
+.logo-marquee-track li { flex: none; display: flex; align-items: center; height: 44px; }
+.logo-marquee-track img { display: block; width: auto; max-width: none; }
+@keyframes logo-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+@media (max-width: 640px) {
+  .logo-marquee-track { gap: 40px; padding-right: 40px; animation-duration: 64s; }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "enquiries",
+    "file": "scene-01-enquiries.mp4",
+    "duration": 7.85,
+    "label": "The opportunity",
+    "title": "Identify the business problem.",
+    "copy": "The challenge is often not a lack of technology. It is a lack of connected, practical systems."
+  },
+  {
+    "id": "workflows",
+    "file": "scene-02-connected-workflows.mp4",
+    "duration": 7.85,
+    "label": "The connected workflow",
+    "title": "Build the right workflow.",
+    "copy": "Automate WhatsApp enquiries, qualify leads, streamline follow-ups and connect your CRM."
+  },
+  {
+    "id": "outcomes",
+    "file": "scene-03-business-outcomes.mp4",
+    "duration": 7.85,
+    "label": "People & outcomes",
+    "title": "Measure it and improve it.",
+    "copy": "Build systems that can be documented, taught and scaled."
+  }
+]

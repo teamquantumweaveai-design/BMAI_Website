@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+let s=fs.readFileSync('src/pages/Home.tsx','utf8');
+s=s.replace('import Navbar from','import ScrollRail from "@/experience/ScrollRail";\nimport Navbar from');
+s=s.replace('        <BrandStory />','');
+s=s.replace('        <BrandHero />','        <BrandHero />\n        <BrandStory />');
+s=s.replace('            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">','            <ScrollRail>\n            <div className="capability-track">');
+s=s.replace('            {/* WhatsApp Automation Bangalore Internal SEO Link */}','            </ScrollRail>\n\n            {/* WhatsApp Automation Bangalore Internal SEO Link */}');
+fs.writeFileSync('src/pages/Home.tsx',s);
+let v=fs.readFileSync('tools/local-vite.mjs','utf8').replace('build:{rollupOptions:','build:{emptyOutDir:false,rollupOptions:');fs.writeFileSync('tools/local-vite.mjs',v);
+let m=fs.readFileSync('src/main.tsx','utf8').replace('import "./experience/film.css";','import "./experience/film.css";\nimport "./experience/cinematic.css";');fs.writeFileSync('src/main.tsx',m);
+let nav=fs.readFileSync('src/components/sections/Navbar.tsx','utf8');
+nav=nav.replace('const [isScrolled, setIsScrolled] = useState(false);','const [isScrolled, setIsScrolled] = useState(false);\n  const [overCinema, setOverCinema] = useState(pathname === "/");');
+nav=nav.replace('setIsScrolled(window.scrollY > 20);','setIsScrolled(window.scrollY > 20);\n      const story = document.getElementById("brand-story");\n      setOverCinema(pathname === "/" && window.scrollY < (story ? story.offsetTop + story.offsetHeight - 80 : window.innerHeight));');
+nav=nav.replace('"brand-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full border-b",','"brand-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full border-b",\n        overCinema && "nav-cinematic",');
+nav=nav.replace('  }, []);','  }, [pathname]);');
+fs.writeFileSync('src/components/sections/Navbar.tsx',nav);
