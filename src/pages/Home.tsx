@@ -28,7 +28,7 @@ const VISION_STAGES = [
     num: "00",
     eyebrow: "CONNECTED BUSINESS SYSTEM",
     headline: "One live pipeline from first enquiry to clear owner reports.",
-    caption: "Scroll to glide step by step through each station, or click Simulate Enquiry below.",
+    caption: "Scroll to glide step by step through each station.",
   },
   {
     num: "01",
@@ -129,13 +129,30 @@ export default function Home() {
   const [chapterLabel, setChapterLabel] = useState("VISION");
   const [isLightHeader, setIsLightHeader] = useState(false);
 
-  // Chapter 2 Vision Portal state
+  // Chapter 2 Vision Portal state (100% manual scroll-driven entry & symmetric exit)
   const visionTrackRef = useRef<HTMLDivElement | null>(null);
   const [portalProgress, setPortalProgress] = useState(0); // 0 -> 1 across Chapter 2
 
-  // Chapter 3 Triangle Pyramid Drawer
+  // Chapter 3 Triangle Pyramid Drawer + Architectural Assembly on Scroll
   const [activeTriangle, setActiveTriangle] = useState<number>(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const programsRef = useRef<HTMLDivElement | null>(null);
+
+  // Lock background page scroll (and pause Lenis) while the pillar drawer is open,
+  // and allow closing with Escape.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [drawerOpen]);
 
   // Chapter 4 Active Principle (1..6)
   const principleRefs = useRef<(HTMLElement | null)[]>([]);
@@ -166,7 +183,7 @@ export default function Home() {
     return () => window.removeEventListener("pointermove", onPointer);
   }, []);
 
-  // Scroll choreography: global progress, iris portal, chapter label, header polarity, principle glow
+  // Scroll choreography: global progress, manual iris portal, chapter label, header polarity, principle glow
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -178,7 +195,7 @@ export default function Home() {
         document.documentElement.style.setProperty("--app-scroll", p.toFixed(4));
         setScrollProgress(p);
 
-        // Chapter 2 Vision Portal scroll progress
+        // Chapter 2 Vision Portal scroll progress (purely manual scroll-driven)
         let vProg = 0;
         const vt = visionTrackRef.current;
         if (vt) {
@@ -186,6 +203,17 @@ export default function Home() {
           const travel = Math.max(1, vt.offsetHeight - window.innerHeight);
           vProg = Math.max(0, Math.min(1, -r.top / travel));
           setPortalProgress(vProg);
+        }
+
+        // Chapter 3 Architectural Assembly progress (0 -> 1 as pyramid enters and locks at center)
+        const progEl = programsRef.current;
+        if (progEl) {
+          const pr = progEl.getBoundingClientRect();
+          const vh = window.innerHeight;
+          const raw = Math.max(0, Math.min(1, (vh * 0.92 - pr.top) / (vh * 0.56)));
+          const eased = 1 - Math.pow(1 - raw, 3);
+          progEl.style.setProperty("--asm", eased.toFixed(4));
+          progEl.style.setProperty("--asm-rem", (1 - eased).toFixed(4));
         }
 
         // Determine active section + light/dark header polarity
@@ -247,11 +275,32 @@ export default function Home() {
     };
   }, []);
 
-  // Derived iris portal radius (expands from 0% -> 145% during portalProgress 0.0 -> 0.16)
-  // Then the remaining 0.16 -> 1.0 drives the 5-station 3D camera crane smoothly (0.0 -> 1.0)
-  const irisT = Math.max(0, Math.min(1, portalProgress / 0.16));
-  const irisRadius = irisT * 145;
-  const machineProgress = Math.max(0, Math.min(1, (portalProgress - 0.16) / 0.84));
+  // 100% manual scroll-driven choreography for Chapter 2:
+  //   0.00 -> 0.10 : clean reading pause on "THE SHIFT" (iris stays closed)
+  //   0.10 -> 0.28 : circular iris opens 0% -> 102% smoothly with manual scroll (and closes identically on scroll up)
+  //   0.28 -> 0.34 : full-screen 00 Full System panorama showcase
+  //   0.34 -> 0.41 : next scroll transitions directly into 01 WhatsApp Enquiry
+  //   0.41 -> 1.00 : smooth progression across 01 -> 02 -> 03 -> 04
+  const IRIS_START = 0.10;
+  const IRIS_END = 0.28;
+  const FULL_HOLD_END = 0.34;
+  const STAGE1_END = 0.41;
+
+  const irisT = Math.max(0, Math.min(1, (portalProgress - IRIS_START) / (IRIS_END - IRIS_START)));
+  const irisRadius = irisT * 102;
+
+  let machineProgress = 0;
+  if (portalProgress > FULL_HOLD_END) {
+    if (portalProgress <= STAGE1_END) {
+      machineProgress =
+        ((portalProgress - FULL_HOLD_END) / (STAGE1_END - FULL_HOLD_END)) * 0.25;
+    } else {
+      machineProgress =
+        0.25 + ((portalProgress - STAGE1_END) / (1 - STAGE1_END)) * 0.75;
+    }
+  }
+  machineProgress = Math.max(0, Math.min(1, machineProgress));
+
   const activeVisionStage = Math.min(
     VISION_STAGES.length - 1,
     Math.max(0, Math.round(machineProgress * 4))
@@ -264,9 +313,12 @@ export default function Home() {
     if (!vt) return;
     const top = vt.getBoundingClientRect().top + window.scrollY;
     const travel = Math.max(1, vt.offsetHeight - window.innerHeight);
-    // Exact inverse of machineProgress = (portalProgress - 0.16) / 0.84
     const targetTrackProgress =
-      chapterIdx === 0 ? 0.175 : Math.min(0.99, 0.16 + (chapterIdx / 4) * 0.84);
+      chapterIdx === 0
+        ? 0.30
+        : chapterIdx === 1
+        ? STAGE1_END
+        : Math.min(0.99, STAGE1_END + ((chapterIdx - 1) / 3) * (1 - STAGE1_END));
     window.scrollTo({
       top: top + travel * targetTrackProgress,
       behavior: "smooth",
@@ -291,12 +343,22 @@ export default function Home() {
           <HeroSculptureCanvas />
           <SCurveDivider />
 
-          <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 pt-24 pb-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          {/* Mobile readability scrim so typography & CTA pop crisply over hero artwork */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[5] lg:hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(2, 11, 76, 0.56) 0%, rgba(2, 11, 76, 0.22) 38%, rgba(2, 11, 76, 0.78) 72%, rgba(2, 11, 76, 0.94) 100%)",
+            }}
+          />
+
+          <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-10 min-h-screen lg:min-h-0 flex flex-col justify-end lg:block pt-24 pb-28 lg:pb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
               {/* Left Column: Cleanly spaced left of the portrait with zero overlap */}
-              <div className="lg:col-span-5 lg:col-start-1 lg:pr-12 xl:pr-16 text-left lg:text-right flex flex-col items-start lg:items-end gap-7">
+              <div className="lg:col-span-5 lg:col-start-1 lg:pr-12 xl:pr-16 text-left lg:text-right flex flex-col items-start lg:items-end gap-5 sm:gap-7">
                 <h1
-                  className="text-[40px] sm:text-[52px] lg:text-[56px] xl:text-[64px] font-light leading-[1.06] tracking-[-0.03em] text-white"
+                  className="text-[38px] sm:text-[52px] lg:text-[56px] xl:text-[64px] font-light leading-[1.06] tracking-[-0.03em] text-white drop-shadow-[0_4px_24px_rgba(2,11,76,0.55)]"
                   style={{ fontFamily: "var(--ama-font-display)" }}
                 >
                   Building
@@ -320,7 +382,7 @@ export default function Home() {
 
               {/* Right Bottom Positioning Blurb */}
               <div className="lg:col-span-3 lg:col-start-10 lg:self-end lg:mt-64">
-                <p className="text-[13.5px] leading-[1.65] text-white/85 font-light max-w-[250px] ml-auto">
+                <p className="text-[14px] lg:text-[13.5px] leading-[1.65] text-white/90 font-light text-left max-w-sm lg:max-w-[250px] ml-0 lg:ml-auto">
                   BrandMint AI is a systems &amp; AI automation studio in Bengaluru building practical workflows, AI agents, and connected ventures.
                 </p>
               </div>
@@ -335,7 +397,7 @@ export default function Home() {
           id="focus"
           ref={visionTrackRef}
           className="ama-vision-track"
-          style={{ height: "540vh", background: "#F4F7FC" }}
+          style={{ height: "340vh", background: "#F4F7FC" }}
         >
           <div className="ama-vision-sticky" style={{ background: "#F4F7FC" }}>
             {/* Full-Viewport Live 3D Kinetic Pipeline Machine (Scroll-Driven Step-by-Step) */}
@@ -343,7 +405,7 @@ export default function Home() {
               <BrandMintHero3D
                 scrollChoreography={false}
                 height="100%"
-                showControls={true}
+                showControls={false}
                 theme="light"
                 externalProgress={machineProgress}
                 onJumpChapter={jumpToVisionChapter}
@@ -352,17 +414,17 @@ export default function Home() {
 
             {/* Subtle Top Stage Banner Synced to Active 3D Camera Chapter (00 → 04) */}
             <div
-              className="pointer-events-none absolute top-[72px] sm:top-[78px] left-0 right-0 z-20 px-6 flex justify-center transition-opacity duration-300"
+              className="ama-vision-banner pointer-events-none absolute top-[58px] sm:top-[62px] left-0 right-0 z-20 px-6 flex justify-center transition-opacity duration-300"
               style={{ opacity: irisT >= 0.85 ? 1 : 0 }}
             >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentVision.num}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
+                  exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.28 }}
-                  className="max-w-2xl text-center px-5 py-2.5 rounded-2xl bg-white/80 backdrop-blur-md border border-[#1b2978]/10 shadow-[0_12px_32px_-16px_rgba(27,41,120,0.22)]"
+                  className="max-w-2xl text-center px-4 py-2 rounded-2xl bg-white/85 backdrop-blur-md border border-[#1b2978]/10 shadow-[0_12px_32px_-16px_rgba(27,41,120,0.22)]"
                 >
                   <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#3423b8] font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#0abc8d]" />
@@ -371,20 +433,20 @@ export default function Home() {
                     </span>
                   </div>
                   <h2
-                    className="text-lg sm:text-2xl font-normal leading-snug tracking-[-0.02em] mt-0.5"
+                    className="text-base sm:text-xl font-normal leading-snug tracking-[-0.02em] mt-0.5"
                     style={{ fontFamily: "var(--ama-font-display)", color: "#14233F" }}
                   >
                     {currentVision.headline}
                   </h2>
-                  <p className="text-[11px] sm:text-xs text-[#52637A] mt-0.5 hidden sm:block">
+                  <p className="text-[11px] text-[#52637A] mt-0.5 hidden sm:block">
                     {currentVision.caption}
                   </p>
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* White Iris Portal Overlay (Expands radially open on scroll into the 3D Machine) */}
-            {irisRadius < 138 && (
+            {/* White Iris Portal Overlay (Expands/contracts symmetrically 0% <-> 102% on entry/exit) */}
+            {irisRadius < 101 && (
               <div
                 className="ama-portal-mask"
                 style={{
@@ -415,7 +477,7 @@ export default function Home() {
         <section
           id="what-we-do"
           ref={techSectionRef}
-          className="ama-tech-section pt-36 sm:pt-44 pb-28 sm:pb-36 px-6 sm:px-10"
+          className="ama-tech-section pt-24 sm:pt-44 pb-20 sm:pb-36 px-5 sm:px-10"
         >
           <SCurveDivider light />
 
@@ -445,8 +507,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Signature 3-Triangle Pyramid Grid */}
-            <div id="programs" className="max-w-3xl mx-auto">
+            {/* Signature 3-Triangle Pyramid Grid — Architectural Assembly on Scroll */}
+            <div id="programs" ref={programsRef} className="ama-pyramid-stage max-w-3xl mx-auto">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 items-end">
                 {TRIANGLE_PILLARS.map((pillar, idx) => {
                   const isActive = idx === activeTriangle;
@@ -456,6 +518,12 @@ export default function Home() {
                       : idx === 1
                       ? "sm:col-start-1 sm:col-span-2"
                       : "sm:col-start-3 sm:col-span-2";
+                  const pieceClass =
+                    idx === 0
+                      ? "ama-tri-top"
+                      : idx === 1
+                      ? "ama-tri-left"
+                      : "ama-tri-right";
 
                   return (
                     <button
@@ -465,54 +533,63 @@ export default function Home() {
                         setActiveTriangle(idx);
                         setDrawerOpen(true);
                       }}
-                      className={`ama-triangle-card group ${gridSpanClass}`}
+                      className={`ama-triangle-card ama-triangle-assemble ${pieceClass} group ${gridSpanClass}`}
                     >
-                      <svg
-                        viewBox="0 0 360 310"
-                        className="absolute inset-0 w-full h-full pointer-events-none"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <linearGradient id={`triGrad-${idx}`} x1="0%" y1="100%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#163854" />
-                            <stop offset="42%" stopColor="#3423b8" />
-                            <stop offset="76%" stopColor="#0abc8d" />
-                            <stop offset="100%" stopColor="#90d3ee" />
-                          </linearGradient>
-                        </defs>
-                        <polygon
-                          points="180,14 346,296 14,296"
-                          fill={isActive ? `url(#triGrad-${idx})` : "rgba(255,255,255,0.35)"}
-                          stroke={isActive ? "none" : "rgba(27,41,120,0.28)"}
-                          strokeWidth="1.2"
-                        />
-                      </svg>
+                      <div className="ama-triangle-inner">
+                        <svg
+                          viewBox="0 0 360 310"
+                          className="absolute inset-0 w-full h-full pointer-events-none"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id={`triGrad-${idx}`} x1="0%" y1="100%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#163854" />
+                              <stop offset="42%" stopColor="#3423b8" />
+                              <stop offset="76%" stopColor="#0abc8d" />
+                              <stop offset="100%" stopColor="#90d3ee" />
+                            </linearGradient>
+                          </defs>
+                          <polygon
+                            points="180,14 346,296 14,296"
+                            fill={isActive ? `url(#triGrad-${idx})` : "rgba(255,255,255,0.35)"}
+                            className="ama-triangle-fill"
+                          />
+                          <polygon
+                            points="180,14 346,296 14,296"
+                            fill="none"
+                            pathLength={100}
+                            stroke={isActive ? "rgba(144,240,228,0.45)" : "rgba(27,41,120,0.28)"}
+                            strokeWidth="1.25"
+                            className="ama-triangle-stroke"
+                          />
+                        </svg>
 
-                      <div className="relative z-10 flex flex-col items-center text-center px-6">
-                        <span
-                          className={`font-mono text-[11px] mb-1.5 ${
-                            isActive ? "text-[#90f0e4]" : "text-[#1b2978]/60"
-                          }`}
-                        >
-                          0{pillar.num}
-                        </span>
-                        <span
-                          className={`text-base sm:text-lg font-medium whitespace-pre-line leading-snug ${
-                            isActive ? "text-white" : "text-[#1b2978]"
-                          }`}
-                        >
-                          {pillar.shortTitle}
-                        </span>
-                        <span
-                          className={`mt-3 w-7 h-7 rounded-full border flex items-center justify-center transition-transform group-hover:rotate-90 ${
-                            isActive
-                              ? "border-white/40 text-white"
-                              : "border-[#1b2978]/30 text-[#1b2978]"
-                          }`}
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </span>
+                        <div className="relative z-10 flex flex-col items-center text-center px-6">
+                          <span
+                            className={`font-mono text-[11px] mb-1.5 ${
+                              isActive ? "text-[#90f0e4]" : "text-[#1b2978]/60"
+                            }`}
+                          >
+                            0{pillar.num}
+                          </span>
+                          <span
+                            className={`text-base sm:text-lg font-medium whitespace-pre-line leading-snug ${
+                              isActive ? "text-white" : "text-[#1b2978]"
+                            }`}
+                          >
+                            {pillar.shortTitle}
+                          </span>
+                          <span
+                            className={`mt-3 w-7 h-7 rounded-full border flex items-center justify-center transition-transform group-hover:rotate-90 ${
+                              isActive
+                                ? "border-white/40 text-white"
+                                : "border-[#1b2978]/30 text-[#1b2978]"
+                            }`}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
                       </div>
                     </button>
                   );
@@ -541,18 +618,18 @@ export default function Home() {
         <section
           id="why-brandmint"
           ref={principlesSectionRef}
-          className="ama-principles-section py-28 sm:py-36 px-6 sm:px-10"
+          className="ama-principles-section py-20 sm:py-36 px-5 sm:px-10"
         >
           <SCurveDivider />
 
-          <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left Pinned Monumental Numeral 6 */}
-            <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-6">
+            <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-5 sm:gap-6">
               <span className="ama-eyebrow text-white/85">
                 <i />
                 <span>6-STEP OPERATING SYSTEM</span>
               </span>
-              <div className="relative w-52 sm:w-64 lg:w-72 select-none" aria-hidden="true">
+              <div className="relative w-32 sm:w-56 lg:w-72 select-none" aria-hidden="true">
                 <svg viewBox="0 0 320 440" className="w-full h-auto">
                   <defs>
                     <linearGradient id="amaSixGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -628,7 +705,7 @@ export default function Home() {
         <section
           id="partners"
           ref={storiesSectionRef}
-          className="ama-stories-section pt-36 sm:pt-44 pb-28 sm:pb-36 px-6 sm:px-10"
+          className="ama-stories-section pt-24 sm:pt-44 pb-20 sm:pb-36 px-5 sm:px-10"
         >
           <div className="relative z-10 max-w-5xl mx-auto text-center">
             <span className="ama-eyebrow text-white/85 mb-4">
@@ -882,7 +959,7 @@ export default function Home() {
           </div>
 
           {/* Bottom Legal & Location Bar */}
-          <div className="relative z-10 max-w-6xl mx-auto w-full mt-20 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] font-mono text-white/65 pr-16">
+          <div className="relative z-10 max-w-6xl mx-auto w-full mt-14 sm:mt-20 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] font-mono text-white/65 sm:pr-16">
             <span>
               © {new Date().getFullYear()} {CONTACT_COPY.companyName} · Bengaluru, India
             </span>
@@ -913,70 +990,83 @@ export default function Home() {
               animate={{ x: 0 }}
               exit={{ x: "105%" }}
               transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-4 right-4 bottom-4 w-[min(460px,calc(100vw-32px))] z-[95] rounded-3xl bg-white text-[#1b2978] p-7 sm:p-9 shadow-2xl flex flex-col justify-between overflow-y-auto"
+              role="dialog"
+              aria-modal="true"
               aria-label={selectedPillar.title}
+              data-lenis-prevent
+              data-lenis-prevent-wheel
+              data-lenis-prevent-touch
+              className="fixed top-4 right-4 bottom-4 w-[min(460px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] z-[95] rounded-3xl bg-white text-[#1b2978] shadow-2xl flex flex-col overflow-hidden"
             >
-              <div>
-                <div className="flex items-center justify-between pb-5 border-b border-[#1b2978]/10">
-                  <span className="ama-eyebrow text-[#1b2978]">
-                    <i />
-                    <span>{selectedPillar.eyebrow}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerOpen(false)}
-                    className="w-9 h-9 rounded-full border border-[#1b2978]/20 flex items-center justify-center text-[#1b2978] hover:border-[#0abc8d] hover:text-[#0abc8d]"
-                    aria-label="Close detail drawer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <h3
-                  className="mt-6 text-2xl sm:text-3xl font-light text-[#1b2978] leading-tight"
-                  style={{ fontFamily: "var(--ama-font-display)" }}
+              {/* Sticky drawer header so Close button stays reachable while scrolling */}
+              <div className="shrink-0 flex items-center justify-between px-7 sm:px-9 pt-6 pb-4 border-b border-[#1b2978]/10 bg-white">
+                <span className="ama-eyebrow text-[#1b2978]">
+                  <i />
+                  <span>{selectedPillar.eyebrow}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="w-9 h-9 rounded-full border border-[#1b2978]/20 flex items-center justify-center text-[#1b2978] hover:border-[#0abc8d] hover:text-[#0abc8d] cursor-pointer"
+                  aria-label="Close detail drawer"
                 >
-                  {selectedPillar.title}
-                </h3>
-
-                <p className="mt-4 text-sm sm:text-base text-[#1b2978]/75 leading-relaxed">
-                  {selectedPillar.summary}
-                </p>
-
-                <div className="mt-6 flex flex-col gap-3">
-                  {selectedPillar.highlights.map((h) => (
-                    <div
-                      key={h}
-                      className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#f1f6f8] border border-[#1b2978]/10 text-xs sm:text-sm text-[#1b2978]"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#0abc8d] shrink-0 mt-0.5" />
-                      <span>{h}</span>
-                    </div>
-                  ))}
-                </div>
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="mt-8 pt-5 border-t border-[#1b2978]/10 flex flex-col gap-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#0abc8d] font-semibold">
-                  {selectedPillar.priceTag}
-                </span>
-                <Link
-                  to={selectedPillar.primaryCta.href}
-                  onClick={() => setDrawerOpen(false)}
-                  className="ama-pill-btn justify-center w-full"
-                >
-                  <span className="ama-dot" />
-                  <span>{selectedPillar.primaryCta.label}</span>
-                </Link>
-                <a
-                  href={`https://wa.me/919972965677?text=${encodeURIComponent(selectedPillar.whatsappText)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ama-pill-outline is-light justify-center w-full"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#0abc8d]" />
-                  <span>CHAT ON WHATSAPP</span>
-                </a>
+              {/* Scrollable drawer content */}
+              <div
+                data-lenis-prevent
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-7 sm:px-9 py-6 flex flex-col justify-between"
+                style={{ WebkitOverflowScrolling: "touch" }}
+              >
+                <div>
+                  <h3
+                    className="text-2xl sm:text-3xl font-light text-[#1b2978] leading-tight"
+                    style={{ fontFamily: "var(--ama-font-display)" }}
+                  >
+                    {selectedPillar.title}
+                  </h3>
+
+                  <p className="mt-4 text-sm sm:text-base text-[#1b2978]/75 leading-relaxed">
+                    {selectedPillar.summary}
+                  </p>
+
+                  <div className="mt-6 flex flex-col gap-3">
+                    {selectedPillar.highlights.map((h) => (
+                      <div
+                        key={h}
+                        className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#f1f6f8] border border-[#1b2978]/10 text-xs sm:text-sm text-[#1b2978]"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#0abc8d] shrink-0 mt-0.5" />
+                        <span>{h}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-8 pt-5 border-t border-[#1b2978]/10 flex flex-col gap-3 shrink-0">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#0abc8d] font-semibold">
+                    {selectedPillar.priceTag}
+                  </span>
+                  <Link
+                    to={selectedPillar.primaryCta.href}
+                    onClick={() => setDrawerOpen(false)}
+                    className="ama-pill-btn justify-center w-full"
+                  >
+                    <span className="ama-dot" />
+                    <span>{selectedPillar.primaryCta.label}</span>
+                  </Link>
+                  <a
+                    href={`https://wa.me/919972965677?text=${encodeURIComponent(selectedPillar.whatsappText)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ama-pill-outline is-light justify-center w-full"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-[#0abc8d]" />
+                    <span>CHAT ON WHATSAPP</span>
+                  </a>
+                </div>
               </div>
             </motion.aside>
           </>

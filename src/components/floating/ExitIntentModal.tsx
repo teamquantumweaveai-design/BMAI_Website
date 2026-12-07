@@ -138,14 +138,19 @@ export default function ExitIntentModal() {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-lenis-prevent
+          className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-[#14233F]/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#14233F]/75 backdrop-blur-sm"
           />
 
           {/* Modal Dialog Card */}
@@ -154,21 +159,22 @@ export default function ExitIntentModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white border border-[#DCE3EE] shadow-2xl z-10 my-8"
+            data-lenis-prevent
+            className="relative w-full max-w-lg max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain rounded-3xl bg-white border border-[#DCE3EE] shadow-2xl z-10 my-auto"
           >
             {/* Top Accent Gradient Bar */}
-            <div className="h-2 w-full bg-gradient-to-r from-[#167958] via-[#0abc8d] to-[#105E43]" />
+            <div className="h-2 w-full bg-gradient-to-r from-[#167958] via-[#0abc8d] to-[#105E43] shrink-0" />
 
             {/* Close Button */}
             <button
               onClick={handleClose}
-              className="absolute top-5 right-5 p-2 rounded-full text-[#596B82] hover:text-[#14233F] hover:bg-[#F5F7FB] transition-colors border border-transparent hover:border-[#DCE3EE]"
+              className="absolute top-4 right-4 z-20 p-2 rounded-full bg-white/90 text-[#596B82] hover:text-[#14233F] hover:bg-[#F5F7FB] transition-colors border border-[#DCE3EE] shadow-xs cursor-pointer"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="p-6 sm:p-8">
+            <div className="p-5 sm:p-8">
               {!submitted ? (
                 <>
                   {/* Header Badge */}

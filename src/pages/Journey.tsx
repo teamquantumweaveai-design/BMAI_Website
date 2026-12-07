@@ -11,6 +11,7 @@ import { useAmaterasuTransition } from "@/components/amaterasu/AmaterasuTransiti
 import {
   ChaosOrderCanvas,
   DigitalTwinTunnelCanvas,
+  LuminousPlumesCanvas,
   QuantumCircuitCanvas,
   ScrollOdometer,
 } from "@/components/amaterasu/JourneyCanvases";
@@ -56,6 +57,20 @@ const JOURNEY_STAGE_NOTES = [
   "Long-term scale partnership turning working systems into documented, repeatable organisational value.",
 ];
 
+// Helper: computes staggered blur-to-sharp style for scroll-driven line reveals (amaterasu.ai/aleph)
+function getBlurLineStyle(progress: number, start: number, end: number): React.CSSProperties {
+  const t = Math.max(0, Math.min(1, (progress - start) / Math.max(0.01, end - start)));
+  const eased = 1 - Math.pow(1 - t, 3);
+  const blur = (1 - eased) * 10;
+  const y = (1 - eased) * 18;
+  return {
+    opacity: 0.22 + eased * 0.78,
+    filter: blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : "none",
+    transform: `translate3d(0, ${y.toFixed(1)}px, 0)`,
+    willChange: "transform, filter, opacity",
+  };
+}
+
 export default function Journey() {
   usePageClass("page-amaterasu");
   const { navigateWithBloom } = useAmaterasuTransition();
@@ -68,7 +83,9 @@ export default function Journey() {
   const [activeQuestion, setActiveQuestion] = useState(0);
   const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
 
-  // Scroll-scrubbed progress for Chapters 3, 4, 5
+  // Section refs & scroll-scrubbed progress across all chapters
+  const heroRef = useRef<HTMLElement | null>(null);
+  const profileRef = useRef<HTMLElement | null>(null);
   const chaosRef = useRef<HTMLElement | null>(null);
   const twinRef = useRef<HTMLElement | null>(null);
   const circuitRef = useRef<HTMLElement | null>(null);
@@ -76,9 +93,13 @@ export default function Journey() {
   const waitlistRef = useRef<HTMLElement | null>(null);
   const footerRef = useRef<HTMLElement | null>(null);
 
+  const [heroProgress, setHeroProgress] = useState(0);
+  const [profileProgress, setProfileProgress] = useState(0);
   const [chaosProgress, setChaosProgress] = useState(0);
   const [twinProgress, setTwinProgress] = useState(0);
   const [circuitProgress, setCircuitProgress] = useState(0);
+  const [optimalProgress, setOptimalProgress] = useState(0);
+  const [waitlistProgress, setWaitlistProgress] = useState(0);
 
   // Interactive Chapter 6 Growth Journey Ribbon
   const [activeStageIdx, setActiveStageIdx] = useState(0);
@@ -113,6 +134,16 @@ export default function Journey() {
       return Math.max(0, Math.min(1, -r.top / travel));
     };
 
+    // Viewport-entry progress (completes cleanly by ~42% from top or near document bottom)
+    const getRevealProgress = (el: HTMLElement | null) => {
+      if (!el) return 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 60;
+      if (nearBottom && r.top < vh * 0.95) return 1;
+      return Math.max(0, Math.min(1, (vh * 0.96 - r.top) / (vh * 0.54)));
+    };
+
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -122,12 +153,23 @@ export default function Journey() {
         document.documentElement.style.setProperty("--app-scroll", p.toFixed(4));
         setScrollProgress(p);
 
+        const hp = heroRef.current
+          ? Math.max(0, Math.min(1, -heroRef.current.getBoundingClientRect().top / Math.max(1, window.innerHeight)))
+          : 0;
+        const pp = getRevealProgress(profileRef.current);
         const cp = getTrackProgress(chaosRef.current);
         const tp = getTrackProgress(twinRef.current);
         const qp = getTrackProgress(circuitRef.current);
+        const op = getRevealProgress(optimalRef.current);
+        const wp = getRevealProgress(waitlistRef.current);
+
+        setHeroProgress(hp);
+        setProfileProgress(pp);
         setChaosProgress(cp);
         setTwinProgress(tp);
         setCircuitProgress(qp);
+        setOptimalProgress(op);
+        setWaitlistProgress(wp);
 
         const probeY = window.innerHeight * 0.28;
         const inEl = (el: HTMLElement | null) => {
@@ -147,15 +189,13 @@ export default function Journey() {
           setIsLightHeader(true);
         } else if (inEl(circuitRef.current)) {
           setChapterLabel("AI VELOCITY");
-          // Flip header back to light right as white flood completes at exit
-          setIsLightHeader(qp >= 0.88);
+          setIsLightHeader(qp >= 0.87);
         } else if (inEl(twinRef.current)) {
           setChapterLabel("CONNECTED OS");
           setIsLightHeader(false);
         } else if (inEl(chaosRef.current)) {
           setChapterLabel("CLARITY");
-          // Flip header to dark right as dark bokeh spheres fill screen at exit
-          setIsLightHeader(cp < 0.87);
+          setIsLightHeader(cp < 0.84);
         } else {
           setChapterLabel("JOURNEY");
           setIsLightHeader(true);
@@ -174,23 +214,28 @@ export default function Journey() {
   }, []);
 
   // Derived states for Chapter 3 (Chaos -> Clarity)
-  // Fade text & silhouette out cleanly (0.68 -> 0.78) BEFORE the dark bokeh burst starts (0.78 -> 1.00)
   const chaosPhase =
-    chaosProgress < 0.25 ? 0 : chaosProgress < 0.52 ? 1 : chaosProgress < 0.78 ? 2 : 3;
+    chaosProgress < 0.26 ? 0 : chaosProgress < 0.54 ? 1 : chaosProgress < 0.84 ? 2 : 3;
   const chaosStepLabel = `0${Math.min(4, chaosPhase + 1)}`;
-  const silhouetteRise = Math.max(0, 1 - chaosProgress * 4.5) * 48;
-  const chaosContentOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, chaosProgress - 0.68) * 10));
-  const silhouetteOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, chaosProgress - 0.72) * 8));
+  const chaosExitT = Math.max(0, Math.min(1, (chaosProgress - 0.78) / 0.14));
+  const chaosContentOpacity = 1 - chaosExitT;
+  const chaosContentBlur = chaosExitT * 10;
 
   // Derived states for Chapter 4 (Digital Twin Tunnel)
-  const twinBeat = twinProgress < 0.34 ? 0 : twinProgress < 0.68 ? 1 : 2;
+  const twinBeat = twinProgress < 0.3 ? 0 : twinProgress < 0.58 ? 1 : 2;
+  const twinExitT = Math.max(0, Math.min(1, (twinProgress - 0.85) / 0.13));
+  const twinContentOpacity = 1 - twinExitT;
+  const twinContentBlur = twinExitT * 12;
+  const twinContentScale = 1 + twinExitT * 0.08;
 
-  // Derived states for Chapter 5 (Quantum Circuit + Rolling Odometer -> 8760 hrs/yr)
-  const circuitBeat = circuitProgress < 0.38 ? 0 : 1;
-  const odometerT = Math.max(0, Math.min(1, (circuitProgress - 0.34) / 0.44));
+  // Derived states for Chapter 5 (Quantum Circuit + Rolling Odometer -> 8760 hrs/yr + Dawn Bloom)
+  const circuitBeat = circuitProgress < 0.28 ? 0 : 1;
+  const odometerT = Math.max(0, Math.min(1, (circuitProgress - 0.28) / 0.44));
   const easedOdometer = 1 - Math.pow(1 - odometerT, 2.2);
   const odometerValue = Math.round(140 + easedOdometer * (8760 - 140));
-  const whiteExitOpacity = Math.max(0, Math.min(1, (circuitProgress - 0.82) / 0.16));
+  const circuitExitT = Math.max(0, Math.min(1, (circuitProgress - 0.84) / 0.13));
+  const circuitContentOpacity = 1 - circuitExitT;
+  const circuitContentBlur = circuitExitT * 10;
 
   const handleScanSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,104 +261,66 @@ export default function Journey() {
 
       <main>
         {/* ====================================================================
-            CHAPTER 1 — MEET YOUR GROWTH JOURNEY (Replicates Amaterasu ℵ₀ Hero)
+            CHAPTER 1 — MEET YOUR GROWTH JOURNEY (Centered Editorial + BrandMint Aura)
            ==================================================================== */}
-        <section className="jrn-hero px-6 sm:px-10 pt-28 pb-20" aria-label="BrandMint Growth Journey">
-          {/* Monumental Translucent Cyan BrandMint Quantum Mark (Amaterasu ℵ₀ focal point) */}
+        <section
+          ref={heroRef}
+          className="jrn-hero px-6 sm:px-10 py-28"
+          aria-label="BrandMint Growth Journey"
+        >
+          {/* Living BrandMint Atmospheric Gradient Orbs (Mint · Cyan · Indigo-Periwinkle) */}
           <div
-            className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+            className="pointer-events-none select-none absolute inset-0 overflow-hidden"
             aria-hidden="true"
+            style={{
+              opacity: Math.max(0.15, 1 - heroProgress * 0.7),
+            }}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, filter: "blur(14px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
-              className="relative flex items-center justify-center"
-            >
-              {/* Soft radial cyan halo behind the mark */}
-              <div
-                className="absolute w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full blur-3xl opacity-55"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(117, 205, 214, 0.42) 0%, rgba(162, 215, 240, 0.25) 48%, transparent 72%)",
-                }}
-              />
-              <svg
-                viewBox="0 0 620 420"
-                className="w-[min(86vw,640px)] h-auto"
-                fill="none"
-              >
-                <defs>
-                  <linearGradient id="jrnMarkGrad" x1="0%" y1="15%" x2="100%" y2="85%">
-                    <stop offset="0%" stopColor="#6ecfe0" stopOpacity="0.58" />
-                    <stop offset="52%" stopColor="#9de3ee" stopOpacity="0.46" />
-                    <stop offset="100%" stopColor="#c7eff7" stopOpacity="0.24" />
-                  </linearGradient>
-                </defs>
-                {/* Monumental airy orbital infinity / quantum mint monogram */}
-                <circle
-                  cx="260"
-                  cy="210"
-                  r="142"
-                  stroke="url(#jrnMarkGrad)"
-                  strokeWidth="36"
-                />
-                <path
-                  d="M170 296 C230 225, 295 162, 376 112"
-                  stroke="url(#jrnMarkGrad)"
-                  strokeWidth="26"
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx="438"
-                  cy="272"
-                  r="48"
-                  stroke="url(#jrnMarkGrad)"
-                  strokeWidth="20"
-                />
-              </svg>
-            </motion.div>
+            <div className="jrn-hero-orb jrn-hero-orb-a" />
+            <div className="jrn-hero-orb jrn-hero-orb-b" />
+            <div className="jrn-hero-orb jrn-hero-orb-c" />
           </div>
 
-          {/* Delicate S-Curve Hairline dropping toward Chapter 2 */}
-          <SCurveDivider light />
+          {/* Centered Crystal-Clear Hero Copy */}
+          <div
+            className="relative z-10 max-w-4xl mx-auto w-full text-center flex flex-col items-center justify-center gap-6"
+            style={{
+              transform: `translate3d(0, ${(-heroProgress * 48).toFixed(1)}px, 0)`,
+              opacity: Math.max(0, 1 - heroProgress * 1.15),
+              filter: heroProgress > 0.15 ? `blur(${((heroProgress - 0.15) * 10).toFixed(1)}px)` : "none",
+              willChange: "transform, opacity, filter",
+            }}
+          >
+            <motion.span
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.15 }}
+              className="ama-eyebrow justify-center"
+              style={{ color: "#1b2978" }}
+            >
+              <i />
+              <span>MEET YOUR GROWTH JOURNEY</span>
+            </motion.span>
 
-          {/* Editorial Content Overlay (Right-of-center column matching Amaterasu /aleph) */}
-          <div className="relative z-10 max-w-6xl mx-auto w-full mt-auto pt-44 sm:pt-56">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-8">
-              <div className="lg:col-span-5 lg:col-start-7 flex flex-col gap-5">
-                <motion.span
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.2 }}
-                  className="ama-eyebrow"
-                  style={{ color: "#1b2978" }}
-                >
-                  <i />
-                  <span>MEET YOUR GROWTH JOURNEY</span>
-                </motion.span>
+            <motion.h1
+              initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.85, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="text-4xl sm:text-5xl lg:text-[64px] font-light leading-[1.08] tracking-[-0.03em] max-w-4xl"
+              style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
+            >
+              {HOME_COPY.coreMessage}
+            </motion.h1>
 
-                <motion.h1
-                  initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 0.85, delay: 0.3 }}
-                  className="text-3xl sm:text-4xl lg:text-[42px] font-light leading-[1.15] tracking-[-0.025em]"
-                  style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
-                >
-                  {HOME_COPY.coreMessage}
-                </motion.h1>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.85, delay: 0.42 }}
-                  className="text-base sm:text-[17px] leading-[1.7] font-light"
-                  style={{ color: "rgba(27, 41, 120, 0.82)" }}
-                >
-                  {HOME_COPY.heroDescription}
-                </motion.p>
-              </div>
-            </div>
+            <motion.p
+              initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.85, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              className="text-base sm:text-lg lg:text-[19px] leading-[1.7] font-normal max-w-2xl"
+              style={{ color: "rgba(27, 41, 120, 0.84)" }}
+            >
+              {HOME_COPY.heroDescription}
+            </motion.p>
           </div>
         </section>
 
@@ -321,37 +328,36 @@ export default function Journey() {
             CHAPTER 2 — YOUR BUSINESS, MAPPED (Replicates Amaterasu .profile)
            ==================================================================== */}
         <section
-          className="jrn-profile-section py-28 sm:py-36 px-6 sm:px-10"
+          ref={profileRef}
+          className="jrn-profile-section py-20 sm:py-36 px-5 sm:px-10"
           aria-label="Your Business Mapped"
         >
           <div className="relative z-10 max-w-4xl mx-auto text-center">
-            <motion.h2
-              initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            <h2
               className="text-4xl sm:text-6xl lg:text-[68px] font-light leading-[1.06] tracking-[-0.03em]"
               style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
             >
-              Your Business,
-              <br />
-              Mapped
-            </motion.h2>
+              <span className="block" style={getBlurLineStyle(profileProgress, 0.06, 0.36)}>
+                Your Business,
+              </span>
+              <span className="block" style={getBlurLineStyle(profileProgress, 0.16, 0.48)}>
+                Mapped
+              </span>
+            </h2>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.8, delay: 0.12 }}
+            <p
               className="mt-7 text-base sm:text-lg font-light leading-[1.75] max-w-xl mx-auto"
-              style={{ color: "rgba(27, 41, 120, 0.80)" }}
+              style={{
+                color: "rgba(27, 41, 120, 0.80)",
+                ...getBlurLineStyle(profileProgress, 0.24, 0.56),
+              }}
             >
               {BUSINESS_GROWTH_COPY.scanDesc} Before recommending a single tool, our{" "}
               <strong className="font-medium text-[#1b2978]">{BUSINESS_GROWTH_COPY.scanTitle}</strong>{" "}
               maps your real enquiries, workflows, and daily bottlenecks.
-            </motion.p>
+            </p>
 
-            {/* Interactive 3D Perspective Frosted-Glass Diagnostic Pills */}
+            {/* Interactive 3D Perspective Frosted-Glass Diagnostic Pills with Scroll Depth-of-Field Parallax */}
             <div
               className="mt-16 relative max-w-2xl mx-auto min-h-[250px] sm:min-h-[270px] flex flex-col items-center justify-center cursor-pointer select-none"
               style={{ perspective: "1100px" }}
@@ -371,10 +377,12 @@ export default function Journey() {
                   (idx - activeQuestion + DIAGNOSTIC_QUESTIONS.length) %
                   DIAGNOSTIC_QUESTIONS.length;
                 // offset 0 = front active, 1 = mid receding, 2 = back receding
+                const parallaxY = (1 - profileProgress) * (28 + offset * 24);
                 const translateY = offset === 0 ? 0 : offset === 1 ? 66 : 118;
                 const scale = offset === 0 ? 1 : offset === 1 ? 0.91 : 0.82;
                 const opacity = offset === 0 ? 1 : offset === 1 ? 0.58 : 0.28;
-                const blurPx = offset === 0 ? 0 : offset === 1 ? 1.5 : 3.5;
+                const scrollEntryBlur = Math.max(0, 1 - profileProgress * 1.65) * 6;
+                const blurPx = (offset === 0 ? 0 : offset === 1 ? 1.5 : 3.5) + scrollEntryBlur;
 
                 return (
                   <button
@@ -390,8 +398,8 @@ export default function Journey() {
                     style={{
                       zIndex: 30 - offset * 10,
                       opacity,
-                      filter: `blur(${blurPx}px)`,
-                      transform: `translateY(${translateY - 40}px) scale(${scale}) rotateX(${
+                      filter: `blur(${blurPx.toFixed(2)}px)`,
+                      transform: `translateY(${(translateY - 40 + parallaxY).toFixed(1)}px) scale(${scale}) rotateX(${
                         offset === 0 ? cardTilt.rx : cardTilt.rx * 0.4
                       }deg) rotateY(${offset === 0 ? cardTilt.ry : cardTilt.ry * 0.4}deg)`,
                     }}
@@ -439,58 +447,21 @@ export default function Journey() {
           aria-label="From Chaos to Clarity"
         >
           <div className="jrn-chaos-sticky">
-            {/* Centered Rim-Lit AI Silhouette Sculpture rising on scroll */}
-            <div
-              className="pointer-events-none absolute inset-0 flex items-end justify-center overflow-hidden z-10"
-              style={{ opacity: silhouetteOpacity }}
-            >
-              <div
-                className="relative flex items-end justify-center"
-                style={{
-                  transform: `translate3d(6%, ${silhouetteRise}px, 0) scale(${
-                    0.96 + chaosProgress * 0.08
-                  })`,
-                  transition: "transform 120ms linear",
-                }}
-              >
-                {/* Cyan luminous rim aura behind silhouette */}
-                <div
-                  className="absolute bottom-[18%] w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full blur-3xl opacity-65"
-                  style={{
-                    background:
-                      "radial-gradient(circle, rgba(117, 205, 214, 0.58) 0%, rgba(132, 205, 238, 0.22) 55%, transparent 74%)",
-                  }}
-                />
-                <img
-                  src="/hero-ai-muse.png?v=3"
-                  alt=""
-                  aria-hidden="true"
-                  className="relative h-[min(78vh,700px)] w-auto object-contain select-none"
-                  style={{
-                    filter:
-                      "contrast(1.12) saturate(0.42) brightness(0.94) drop-shadow(0 0 36px rgba(117, 205, 214, 0.55))",
-                    WebkitMaskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%)",
-                    maskImage:
-                      "linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%)",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Canvas Layer: Neural Wave Ribbon -> Constellation Matrix -> Dark Bokeh Implosion */}
+            {/* Canvas Layer: Scattered Particles -> Hex Sphere -> Dark Bokeh Implosion */}
             <ChaosOrderCanvas progress={chaosProgress} />
 
-            {/* Left Editorial Narrative Column (Blur-to-Sharp Phases 01 -> 03, fades cleanly before bokeh) */}
+            {/* Left Editorial Narrative Column (Blur-to-Sharp Phases 01 -> 03, blurs cleanly into bokeh) */}
             <div
               className="relative z-30 max-w-6xl mx-auto w-full px-6 sm:px-10"
               style={{
                 opacity: chaosContentOpacity,
+                filter: chaosContentBlur > 0.2 ? `blur(${chaosContentBlur.toFixed(1)}px)` : "none",
+                transform: `translate3d(0, ${(-chaosExitT * 18).toFixed(1)}px, 0)`,
                 pointerEvents: chaosContentOpacity < 0.1 ? "none" : "auto",
               }}
             >
               <div className="max-w-md flex flex-col gap-6">
-                {/* Circular Step Ring Indicator (Amaterasu 01 -> 04 cursor ring aesthetic) */}
+                {/* Circular Step Ring Indicator */}
                 <div className="inline-flex items-center gap-3.5">
                   <div className="relative w-12 h-12 flex items-center justify-center">
                     <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
@@ -621,7 +592,14 @@ export default function Journey() {
             <DigitalTwinTunnelCanvas progress={twinProgress} />
 
             {/* Centered Blur-In Editorial Beats Inside Concentric Z-Tunnel */}
-            <div className="relative z-20 max-w-2xl mx-auto text-center">
+            <div
+              className="relative z-20 max-w-2xl mx-auto text-center"
+              style={{
+                opacity: twinContentOpacity,
+                filter: twinContentBlur > 0.2 ? `blur(${twinContentBlur.toFixed(1)}px)` : "none",
+                transform: `scale(${twinContentScale.toFixed(3)})`,
+              }}
+            >
               <AnimatePresence mode="wait">
                 {twinBeat === 0 && (
                   <motion.div
@@ -675,17 +653,24 @@ export default function Journey() {
                     animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                     exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
                     transition={{ duration: 0.55 }}
-                    className="flex flex-col items-center gap-5"
+                    className="flex flex-col items-center gap-4"
                   >
-                    <h2
-                      className="text-4xl sm:text-6xl lg:text-[72px] font-light leading-[1.06] tracking-[-0.03em]"
-                      style={{ fontFamily: "var(--ama-font-display)", color: "#ffffff" }}
+                    <p
+                      className="text-lg sm:text-2xl font-light tracking-[-0.015em] text-white/90"
+                      style={{ fontFamily: "var(--ama-font-display)" }}
                     >
-                      Predictable growth at
-                      <br />
-                      AI speed
-                    </h2>
-                    <p className="text-sm sm:text-base text-white/75 font-light max-w-md">
+                      Predictable growth at AI speed
+                    </p>
+                    <div
+                      className="text-6xl sm:text-8xl lg:text-[108px] font-light leading-none tracking-[-0.04em] text-white"
+                      style={{ fontFamily: "var(--ama-font-display)" }}
+                    >
+                      99.9%
+                    </div>
+                    <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#75cdd6]">
+                      CONNECTED SYSTEM UPTIME &amp; INSTANT RESPONSE
+                    </span>
+                    <p className="text-sm sm:text-base text-white/70 font-light max-w-md mt-1">
                       {BELIEF_COPY.beliefs[1].title} {BELIEF_COPY.beliefs[1].subtitle}
                     </p>
                   </motion.div>
@@ -709,7 +694,11 @@ export default function Journey() {
             {/* Centered Stat Narrative & Rolling Odometer */}
             <div
               className="relative z-20 max-w-2xl mx-auto text-center"
-              style={{ opacity: Math.max(0, 1 - whiteExitOpacity * 1.4) }}
+              style={{
+                opacity: circuitContentOpacity,
+                filter: circuitContentBlur > 0.2 ? `blur(${circuitContentBlur.toFixed(1)}px)` : "none",
+                transform: `scale(${(1 + circuitExitT * 0.05).toFixed(3)})`,
+              }}
             >
               <AnimatePresence mode="wait">
                 {circuitBeat === 0 ? (
@@ -752,50 +741,45 @@ export default function Journey() {
                 )}
               </AnimatePresence>
             </div>
-
-            {/* Pure Luminous White Flood Exit into Chapter 6 */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-30 bg-white"
-              style={{ opacity: whiteExitOpacity }}
-            />
           </div>
         </section>
 
         {/* ====================================================================
-            CHAPTER 6 — YOUR GROWTH BLUEPRINT FOUND (Pure Luminous White Calm)
+            CHAPTER 6 — YOUR GROWTH BLUEPRINT FOUND (Pure Luminous White Calm + Plumes)
            ==================================================================== */}
         <section
           ref={optimalRef}
-          className="jrn-optimal-section py-32 sm:py-44 px-6 sm:px-10"
+          className="jrn-optimal-section py-20 sm:py-44 px-5 sm:px-10"
           aria-label="Your Growth Blueprint Found"
         >
+          <LuminousPlumesCanvas />
           <SCurveDivider light />
 
           <div className="relative z-10 max-w-6xl mx-auto">
-            {/* Calm Centered 3-Line Display Heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="text-center max-w-3xl mx-auto mb-24"
-            >
+            {/* Line-by-Line Scroll-Scrubbed Blur-to-Sharp 3-Line Display Heading (amaterasu.ai/aleph) */}
+            <div className="text-center max-w-3xl mx-auto mb-24">
               <h2
                 className="text-4xl sm:text-6xl lg:text-[74px] font-light leading-[1.04] tracking-[-0.03em]"
                 style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
               >
-                Your Growth
-                <br />
-                Blueprint
-                <br />
-                Found
+                <span className="block" style={getBlurLineStyle(optimalProgress, 0.04, 0.34)}>
+                  Your Growth
+                </span>
+                <span className="block" style={getBlurLineStyle(optimalProgress, 0.18, 0.48)}>
+                  Blueprint
+                </span>
+                <span className="block" style={getBlurLineStyle(optimalProgress, 0.32, 0.62)}>
+                  Found
+                </span>
               </h2>
-            </motion.div>
+            </div>
 
-            {/* Right-of-Center Editorial Block */}
+            {/* Right-of-Center Editorial Block (fades up from blur after heading locks sharp) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 mb-20">
-              <div className="lg:col-span-5 lg:col-start-7 flex flex-col gap-4">
+              <div
+                className="lg:col-span-5 lg:col-start-7 flex flex-col gap-4"
+                style={getBlurLineStyle(optimalProgress, 0.44, 0.78)}
+              >
                 <span className="ama-eyebrow" style={{ color: "#1b2978" }}>
                   <i />
                   <span>CASH FLOW NOW → SCALE LATER</span>
@@ -809,9 +793,9 @@ export default function Journey() {
               </div>
             </div>
 
-            {/* Interactive 6-Stage BrandMint Growth Journey Strip */}
+            {/* Interactive 6-Stage BrandMint Growth Journey Strip (uniform responsive grid) */}
             <div className="max-w-5xl mx-auto pt-10 border-t border-[#1b2978]/10">
-              <div className="flex flex-wrap justify-center gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {BUSINESS_GROWTH_COPY.journeySteps.map((stepName, idx) => {
                   const isActive = idx === activeStageIdx;
                   return (
@@ -819,10 +803,10 @@ export default function Journey() {
                       key={stepName}
                       type="button"
                       onClick={() => setActiveStageIdx(idx)}
-                      className={`px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer border ${
+                      className={`w-full px-4 py-3 rounded-2xl sm:rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer border text-left sm:text-center ${
                         isActive
                           ? "bg-[#1b2978] text-white border-[#1b2978] shadow-[0_12px_28px_-12px_rgba(27,41,120,0.6)]"
-                          : "bg-[#f1f6f8] text-[#1b2978]/80 border-[#1b2978]/12 hover:border-[#0abc8d]"
+                          : "bg-[#f1f6f8] text-[#1b2978]/85 border-[#1b2978]/12 hover:border-[#0abc8d]"
                       }`}
                     >
                       <span className="font-mono text-[10px] opacity-70 mr-1.5">0{idx + 1}</span>
@@ -858,14 +842,21 @@ export default function Journey() {
            ==================================================================== */}
         <section
           ref={waitlistRef}
-          className="jrn-waitlist-section py-32 sm:py-40 px-6 sm:px-10"
+          className="jrn-waitlist-section py-20 sm:py-40 px-5 sm:px-10"
           aria-label="Start Your Quantum Growth Scan"
         >
-          {/* Giant Translucent Intersecting Geometric Ribbon Arcs (Amaterasu .waitlist .shape) */}
+          {/* Giant Translucent Intersecting Geometric Light-Beams with Scroll Parallax */}
           <svg
             viewBox="0 0 1440 760"
             preserveAspectRatio="xMidYMid slice"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-55"
+            className="pointer-events-none absolute inset-0 w-full h-full opacity-60"
+            style={{
+              transform: `scale(${(1.06 - waitlistProgress * 0.06).toFixed(3)}) rotate(${(
+                (waitlistProgress - 0.5) *
+                5
+              ).toFixed(2)}deg)`,
+              willChange: "transform",
+            }}
             fill="none"
             aria-hidden="true"
           >
@@ -900,14 +891,20 @@ export default function Journey() {
               className="text-4xl sm:text-6xl lg:text-[66px] font-light leading-[1.06] tracking-[-0.03em]"
               style={{ fontFamily: "var(--ama-font-display)", color: "#1b2978" }}
             >
-              Start your
-              <br />
-              Quantum Growth Scan™
+              <span className="block" style={getBlurLineStyle(waitlistProgress, 0.08, 0.42)}>
+                Start your
+              </span>
+              <span className="block" style={getBlurLineStyle(waitlistProgress, 0.2, 0.54)}>
+                Quantum Growth Scan™
+              </span>
             </h2>
 
             <p
               className="mt-6 text-base sm:text-lg font-light leading-[1.7] max-w-xl mx-auto"
-              style={{ color: "rgba(27, 41, 120, 0.82)" }}
+              style={{
+                color: "rgba(27, 41, 120, 0.82)",
+                ...getBlurLineStyle(waitlistProgress, 0.28, 0.62),
+              }}
             >
               {CONTACT_COPY.subtitle}
             </p>
@@ -966,6 +963,14 @@ export default function Journey() {
               <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#1b2978]/60">
                 Complimentary Diagnostic · Or start with a ₹999 1-on-1 Growth Consultation
               </p>
+
+              {/* Signature Amaterasu Circular Target Reticle anchoring into Footer */}
+              <div
+                aria-hidden="true"
+                className="mt-12 mx-auto w-7 h-7 rounded-full border border-[#1b2978]/20 flex items-center justify-center"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1b2978]/70" />
+              </div>
             </div>
           </div>
         </section>
@@ -1076,7 +1081,7 @@ export default function Journey() {
             </div>
           </div>
 
-          <div className="relative z-10 max-w-6xl mx-auto w-full mt-20 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] font-mono text-white/65 pr-16">
+          <div className="relative z-10 max-w-6xl mx-auto w-full mt-14 sm:mt-20 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] font-mono text-white/65 sm:pr-16">
             <span>
               © {new Date().getFullYear()} {CONTACT_COPY.companyName} · {CONTACT_COPY.closingLine}
             </span>
