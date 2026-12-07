@@ -643,27 +643,27 @@ function ContinuousCameraCrane({
   const { camera } = useThree();
   const introRef = useRef(0);
   const smoothScroll = useRef(0);
-  const currentTarget = useRef(new THREE.Vector3(-0.25, 1.55, 0));
+  const currentTarget = useRef(new THREE.Vector3(0.1, 0.32, 0));
 
   const { posCurve, targetCurve } = useMemo(() => {
     const pos = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-0.15, 3.85, 14.8),
-        new THREE.Vector3(-4.55, 0.85, 4.9),
-        new THREE.Vector3(-1.42, 0.95, 4.8),
-        new THREE.Vector3(1.68, 1.0, 4.7),
-        new THREE.Vector3(4.52, 0.9, 5.2),
+        new THREE.Vector3(0.1, 2.25, 13.6),
+        new THREE.Vector3(-4.55, 1.38, 6.75),
+        new THREE.Vector3(-1.42, 1.48, 6.75),
+        new THREE.Vector3(1.68, 1.42, 6.55),
+        new THREE.Vector3(4.52, 1.45, 6.95),
       ],
       false,
       'centripetal'
     );
     const tgt = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-0.25, 1.55, 0.0),
-        new THREE.Vector3(-4.85, 0.04, 0.2),
-        new THREE.Vector3(-1.42, -0.04, 0.18),
-        new THREE.Vector3(1.7, -0.04, 0.18),
-        new THREE.Vector3(4.6, 0.02, -0.05),
+        new THREE.Vector3(0.1, 0.32, 0.0),
+        new THREE.Vector3(-4.85, 0.42, 0.2),
+        new THREE.Vector3(-1.42, 0.45, 0.15),
+        new THREE.Vector3(1.7, 0.38, 0.18),
+        new THREE.Vector3(4.6, 0.42, -0.05),
       ],
       false,
       'centripetal'
@@ -689,29 +689,47 @@ function ContinuousCameraCrane({
     posCurve.getPoint(smoothScroll.current, tmpPos);
     targetCurve.getPoint(smoothScroll.current, tmpTgt);
 
-    const isNarrow = state.size.width < 960;
-    const zPull = isNarrow ? (1 - smoothScroll.current) * 4.0 + 1.4 : 0;
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    // Weight: 1 at 00 Full System, smoothly fades to 0 as camera zooms into stations 01..04
+    const fullSystemWeight = clamp01(1 - smoothScroll.current * 4);
+    const zoomedWeight = 1 - fullSystemWeight;
 
-    const breathY = Math.sin(state.clock.elapsedTime * 0.7) * 0.055;
+    // Fit the 13.8-unit monolith cleanly to ~88% of viewport width on every aspect ratio
+    const idealFullZ = Math.max(11.4, Math.min(24.0, 2.07 + 23.4 / Math.max(0.55, aspect)));
+    const fullZDelta = (idealFullZ - 13.6) * fullSystemWeight;
+
+    const isPhone = state.size.width < 640;
+    const isNarrow = state.size.width < 960;
+    const narrowZoomPull = (isPhone ? 3.4 : isNarrow ? 1.5 : 0) * zoomedWeight;
+    const shortRatio = Math.max(0, Math.min(1, (760 - state.size.height) / 240));
+    const shortZPull = shortRatio * 1.25 * zoomedWeight;
+    const shortYShift = shortRatio * 0.18 * zoomedWeight;
+
+    const breathY = Math.sin(state.clock.elapsedTime * 0.7) * 0.045;
     const px = state.pointer.x * 0.34;
-    const py = state.pointer.y * 0.18;
+    const py = state.pointer.y * 0.14;
 
     camera.position.x = THREE.MathUtils.damp(camera.position.x, tmpPos.x + px, 5.5, dt);
     camera.position.y = THREE.MathUtils.damp(
       camera.position.y,
-      tmpPos.y + breathY + py + (1 - introEase) * 2.2,
+      tmpPos.y + shortYShift + breathY + py + (1 - introEase) * 1.6,
       5.5,
       dt
     );
     camera.position.z = THREE.MathUtils.damp(
       camera.position.z,
-      tmpPos.z + zPull + (1 - introEase) * 3.4,
+      tmpPos.z + fullZDelta + narrowZoomPull + shortZPull + (1 - introEase) * 2.4,
       5.5,
       dt
     );
 
     currentTarget.current.x = THREE.MathUtils.damp(currentTarget.current.x, tmpTgt.x, 5.5, dt);
-    currentTarget.current.y = THREE.MathUtils.damp(currentTarget.current.y, tmpTgt.y, 5.5, dt);
+    currentTarget.current.y = THREE.MathUtils.damp(
+      currentTarget.current.y,
+      tmpTgt.y + shortYShift,
+      5.5,
+      dt
+    );
     currentTarget.current.z = THREE.MathUtils.damp(currentTarget.current.z, tmpTgt.z, 5.5, dt);
     camera.lookAt(currentTarget.current);
   });
@@ -1537,7 +1555,7 @@ export const BrandMintHero3D: React.FC<BrandMintHero3DProps> = ({
         <SceneErrorBoundary>
           <Canvas
             dpr={[1, 1.75]}
-            camera={{ position: [-0.15, 3.85, 14.8], fov: 36 }}
+            camera={{ position: [0.1, 2.25, 13.6], fov: 36 }}
             gl={{
               antialias: true,
               alpha: false,
@@ -1611,7 +1629,7 @@ export const BrandMintHero3D: React.FC<BrandMintHero3DProps> = ({
               position: 'absolute',
               left: 0,
               right: 0,
-              bottom: 20,
+              bottom: 14,
               zIndex: 30,
               display: 'flex',
               justifyContent: 'center',
@@ -1628,9 +1646,9 @@ export const BrandMintHero3D: React.FC<BrandMintHero3DProps> = ({
                 flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 5,
-                maxWidth: 'min(920px, calc(100vw - 180px))',
-                padding: '6px 8px 6px',
+                gap: 4,
+                maxWidth: 'min(960px, calc(100vw - 120px))',
+                padding: '5px 7px 5px',
                 borderRadius: 16,
                 border: isLight ? '1px solid rgba(20, 35, 63, 0.12)' : '1px solid rgba(255,255,255,0.1)',
                 background: isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(8, 10, 17, 0.88)',

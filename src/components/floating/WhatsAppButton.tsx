@@ -49,7 +49,7 @@ export default function WhatsAppButton({
         aria-label="Chat on WhatsApp"
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
-        className="group relative flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/35 transition-all duration-300 hover:bg-[#20bd5a] hover:shadow-xl hover:shadow-[#25D366]/50 focus:outline-hidden focus:ring-4 focus:ring-[#25D366]/30"
+        className="group relative flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/35 transition-all duration-300 hover:bg-[#20bd5a] hover:shadow-xl hover:shadow-[#25D366]/50 focus:outline-hidden focus:ring-4 focus:ring-[#25D366]/30"
       >
         {/* Pulsing Aura */}
         <span className="absolute -inset-1 rounded-full bg-[#25D366]/20 animate-pulse group-hover:bg-[#25D366]/30 transition-all pointer-events-none" />

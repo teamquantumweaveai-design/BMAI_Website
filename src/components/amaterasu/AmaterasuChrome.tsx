@@ -93,6 +93,15 @@ export default function AmaterasuChrome({
   }, []);
 
   useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
@@ -215,7 +224,12 @@ export default function AmaterasuChrome({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: "105%", opacity: 0.6 }}
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-              className="ama-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              data-lenis-prevent
+              data-lenis-prevent-wheel
+              data-lenis-prevent-touch
+              className="ama-nav-drawer overscroll-contain"
               aria-label="Site navigation"
             >
               <div>
